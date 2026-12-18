@@ -1,0 +1,10 @@
+{
+  "name": "衡澜模型 AI Trading",
+  "short_name": "衡澜模型",
+  "description": "AI交易研究工作台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#061126",
+  "theme_color": "#071329",
+  "orientation": "any"
+}
