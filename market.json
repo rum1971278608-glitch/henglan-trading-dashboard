@@ -1,0 +1,10 @@
+{
+  "status": "pending",
+  "source": "同花顺 API",
+  "updated_at": null,
+  "tickers": [
+    "600519.SH"
+  ],
+  "data": null,
+  "message": "等待首次 GitHub Actions 成功运行；此文件不是实时行情。"
+}
