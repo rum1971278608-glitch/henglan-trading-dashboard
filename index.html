@@ -25,5 +25,66 @@
 <nav class="bottomnav"><button class="active" data-page="overview"><span>⌂</span>首页</button><button data-page="scan"><span>◉</span>市场</button><button data-page="picks"><span>✦</span>选股</button><button data-page="backtest"><span>♜</span>回测</button><button data-page="risk"><span>⬡</span>风控</button></nav>
 <div class="toast" id="toast"></div><div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox"><button class="close" onclick="closeModal()">×</button><h3 id="modalTitle">详情</h3><p id="modalText"></p><button class="action" onclick="closeModal()">知道了</button></div></div>
 <script>
-const pages=['overview','scan','picks','leaders','auction','backtest','review','risk'];function go(id){if(!pages.includes(id))return;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});document.querySelector('.mobile-title').innerHTML='智能交易研究工作台　/　<em style="color:#39baff;font-style:normal">'+({overview:'市场总览',scan:'市场扫描',picks:'AI智能选股',leaders:'龙头挖掘',auction:'竞价机会',backtest:'策略回测',review:'交易复盘',risk:'风控管理'}[id])+'</em>'}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));function notify(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',2800)}function detail(t,d){document.getElementById('modalTitle').textContent=t;document.getElementById('modalText').textContent=d;document.getElementById('modal').classList.add('show')}function closeModal(){document.getElementById('modal').classList.remove('show')}function filterStocks(){let q=document.getElementById('stocksearch').value.toLowerCase();document.querySelectorAll('#stocktable tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-range]').forEach(x=>x.classList.remove('active'));b.classList.add('active');notify('已切换至'+b.dataset.range+'视图（当前为演示图形）。')}));function tick(){let d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('zh-CN',{hour12:false})}tick();setInterval(tick,1000);
+const pages=['overview','scan','picks','leaders','auction','backtest','review','risk'];function go(id){if(!pages.includes(id))return;document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});document.querySelector('.mobile-title').innerHTML='智能交易研究工作台　/　<em style="color:#39baff;font-style:normal">'+({overview:'市场总览',scan:'市场扫描',picks:'AI智能选股',leaders:'龙头挖掘',auction:'竞价机会',backtest:'策略回测',review:'交易复盘',risk:'风控管理'}[id])+'</em>'}document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));function notify(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',2800)}function detail(t,d){document.getElementById('modalTitle').textContent=t;document.getElementById('modalText').textContent=d;document.getElementById('modal').classList.add('show')}function closeModal(){document.getElementById('modal').classList.remove('show')}function filterStocks(){let q=document.getElementById('stocksearch').value.toLowerCase();document.querySelectorAll('#stocktable tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-range]').forEach(x=>x.classList.remove('active'));b.classList.add('active');notify('已切换至'+b.dataset.range+'视图（当前为演示图形）。')}));tick();
+setInterval(tick,1000);
+
+// 衡澜模型：接入同花顺真实行情
+async function loadRealMarketData(){
+  const status = document.querySelector('.status span:nth-child(2)');
+  const cards = document.querySelectorAll('#overview .stats .stat');
+
+  try {
+    const response = await fetch('./data/market.json?t=' + Date.now(), {
+      cache: 'no-store'
+    });
+
+    if (!response.ok) throw new Error('行情文件读取失败');
+
+    const result = await response.json();
+
+    if (result.status !== 'ok' || !result.data?.item?.length) {
+      throw new Error('行情数据暂不可用');
+    }
+
+    const stock = result.data.item[0];
+
+    status.textContent = '同花顺真实行情 · 已连接';
+    status.style.color = '#12c98b';
+
+    cards[0].querySelector('.label').textContent = '贵州茅台 600519';
+    cards[0].querySelector('.value').innerHTML =
+      Number(stock.last_price).toFixed(2) +
+      ' <small class="' + (stock.price_change >= 0 ? 'up' : 'down') +
+      '" style="font-size:12px">' +
+      (stock.price_change >= 0 ? '▲ ' : '▼ ') +
+      Math.abs(stock.price_change_ratio_pct).toFixed(2) + '%</small>';
+
+    cards[1].querySelector('.label').textContent = '上证指数';
+    cards[2].querySelector('.label').textContent = '深证成指';
+    cards[3].querySelector('.label').textContent = '创业板指';
+    cards[4].querySelector('.label').textContent = '市场情绪指数';
+
+    for(let i=1;i<5;i++){
+      cards[i].querySelector('.value').textContent = '等待接入';
+    }
+
+    const updateTime = new Date(result.updated_at).toLocaleString('zh-CN');
+    document.querySelector('.mobile-title').dataset.updated = updateTime;
+
+  } catch(error) {
+    status.textContent = '行情数据异常';
+    status.style.color = '#ff4c57';
+
+    cards[0].querySelector('.value').textContent = '暂无数据';
+
+    for(let i=1;i<5;i++){
+      cards[i].querySelector('.value').textContent = '暂无数据';
+    }
+
+    console.error('衡澜行情加载失败：', error);
+  }
+}
+
+loadRealMarketData();
+setInterval(loadRealMarketData, 60000);
 </script></body></html>
