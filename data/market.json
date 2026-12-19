@@ -1,28 +1,103 @@
 {
   "status": "ok",
-  "source": "同花顺 API",
-  "updated_at": "2026-12-19T00:52:25+00:00",
-  "tickers": [
-    "600519.SH"
-  ],
-  "data": {
-    "timestamp": 1797641543000,
-    "total": 1,
-    "item": [
+  "source": "同花顺金融数据 API",
+  "updated_at": "2026-12-19T01:12:47+00:00",
+  "indices": {
+    "000001.SH": {
+      "thscode": "000001.SH",
+      "ticker": "1A0001",
+      "volume": 42300935000,
+      "turnover": 620427170000,
+      "last_price": 3619.74,
+      "price_change": 3.7,
+      "price_change_ratio_pct": 0.102322,
+      "open_price": 3625.95,
+      "high_price": 3641.24,
+      "low_price": 3603.73,
+      "prev_price": 3616.04
+    },
+    "399001.SZ": {
+      "thscode": "399001.SZ",
+      "ticker": "399001",
+      "volume": 52137751000,
+      "turnover": 726216300000,
+      "last_price": 10722.5483,
+      "price_change": -90.6799,
+      "price_change_ratio_pct": -0.838602,
+      "open_price": 10909.4654,
+      "high_price": 10917.9093,
+      "low_price": 10692.8278,
+      "prev_price": 10813.2282
+    },
+    "399006.SZ": {
+      "thscode": "399006.SZ",
+      "ticker": "399006",
+      "volume": 15694979000,
+      "turnover": 335975850000,
+      "last_price": 2338.3893,
+      "price_change": -28.0821,
+      "price_change_ratio_pct": -1.186666,
+      "open_price": 2397.66,
+      "high_price": 2397.7596,
+      "low_price": 2330.0146,
+      "prev_price": 2366.4714
+    }
+  },
+  "market": {
+    "turnover_sh": 620427170000,
+    "turnover_sz": 726216300000,
+    "turnover_total": 1346643470000.0,
+    "turnover_unit": "CNY",
+    "turnover_note": "上证综指与深证成指成交额之和；不重复累加创业板指"
+  },
+  "sentiment_stats": {
+    "timestamp": 1797642767656,
+    "trade_date": "2026-12-18",
+    "seal_rate": 0.746268656716418,
+    "open_stock_count": 17,
+    "limit_up_stock_count": 50,
+    "touched_limit_up_stock_count": 67,
+    "page_boards": [
       {
-        "thscode": "600519.SH",
-        "ticker": "600519",
-        "volume": 3347004,
-        "turnover": 5044426000,
-        "last_price": 1516.44,
-        "price_change": 30.04,
-        "price_change_ratio_pct": 2.02099,
-        "open_price": 1490,
-        "high_price": 1522,
-        "low_price": 1486.6,
-        "prev_price": 1486.4
+        "board_level": "one",
+        "stock_count": 40,
+        "promotion_rate": null
+      },
+      {
+        "board_level": "two",
+        "stock_count": 8,
+        "promotion_rate": 0.2
+      },
+      {
+        "board_level": "three",
+        "stock_count": 2,
+        "promotion_rate": 0.33
+      },
+      {
+        "board_level": "four",
+        "stock_count": 0,
+        "promotion_rate": 0.0
+      },
+      {
+        "board_level": "five_plus",
+        "stock_count": 0,
+        "promotion_rate": 0.0
+      }
+    ],
+    "exact_boards": [
+      {
+        "board_num": 3,
+        "stock_count": 2
+      },
+      {
+        "board_num": 2,
+        "stock_count": 8
       }
     ]
   },
-  "request_id": "da5915564e5c4c15861f8daae0adbebb"
+  "sentiment_error": null,
+  "request_ids": {
+    "indices": "30f38d29a99a4f91a414dcd2dcbe0995",
+    "limit_up": "cbc15830e0344eee89be079853b66aa4"
+  }
 }
