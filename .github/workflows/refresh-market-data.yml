@@ -20,13 +20,21 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Fetch market data
+      - name: Fetch full-market snapshot
         env:
           HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
         run: python refresh_market_data.py
 
-      - name: Commit updated market data
+      - name: Fetch research data (fundamentals, notices, auction)
+        env:
+          HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
+          RESEARCH_CANDIDATES: "40"
+          RESEARCH_AUCTION_LIMIT: "100"
+          RESEARCH_API_SLEEP: "0.25"
+        run: python refresh_research_data.py
+
+      - name: Commit updated data and page
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "chore: refresh market data"
-          file_pattern: data/*.json
+          commit_message: "chore: refresh Henglan market and research data"
+          file_pattern: "data/*.json index.html"
