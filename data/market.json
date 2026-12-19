@@ -1,8 +1,28 @@
 {
-  "status": "pending",
+  "status": "ok",
   "source": "同花顺 API",
-  "updated_at": null,
-  "tickers": ["600519.SH"],
-  "data": null,
-  "message": "等待首次成功获取行情"
+  "updated_at": "2026-12-19T00:23:29+00:00",
+  "tickers": [
+    "600519.SH"
+  ],
+  "data": {
+    "timestamp": 1797639808000,
+    "total": 1,
+    "item": [
+      {
+        "thscode": "600519.SH",
+        "ticker": "600519",
+        "volume": 3347004,
+        "turnover": 5044426000,
+        "last_price": 1516.44,
+        "price_change": 30.04,
+        "price_change_ratio_pct": 2.02099,
+        "open_price": 1490,
+        "high_price": 1522,
+        "low_price": 1486.6,
+        "prev_price": 1486.4
+      }
+    ]
+  },
+  "request_id": "ab15f144543844e7afe6a3dd9e9e6e7c"
 }
