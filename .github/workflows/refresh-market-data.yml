@@ -23,7 +23,7 @@ jobs:
       - name: Fetch market data
         env:
           HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
-        run: python scripts/refresh_market_data.py
+        run: python refresh_market_data.py
 
       - name: Commit updated market data
         uses: stefanzweifel/git-auto-commit-action@v5
