@@ -50,7 +50,8 @@ def num(v):
     try:
         x=float(v)
         return x if x==x and abs(x)!=float("inf") else None
-    except (TypeError,ValueError): return None
+    except (TypeError,ValueError):
+        return None
 
 def candidate_score(x):
     pct=num(x.get("price_change_ratio_pct"))
@@ -70,7 +71,7 @@ def candidate_score(x):
 
 def report_period():
     now=datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=8)))
-    # 采用最近一个通常已披露的报告期：一季度后报年报、半年报、三季报
+    # 采用最近一个通常已披露的报告期
     if now.month>=11: return f"{now.year}-3"
     if now.month>=9: return f"{now.year}-2"
     if now.month>=5: return f"{now.year}-1"
@@ -84,20 +85,23 @@ def parse_indicators(data):
     return result
 
 def fundamental_grade(ind):
-    # 不以缺失数据给分；仅对实际返回指标计分
+    # 按接口实际返回的指标ID评分；增长率、ROE、负债率均为百分比。
     fields=[
-        ("operating_income_yoy_growth_ratio",lambda v: 1 if v>15 else .7 if v>0 else .25 if v>-15 else 0),
-        ("net_profit_yoy_growth_ratio",lambda v: 1 if v>20 else .7 if v>0 else .2 if v>-20 else 0),
+        ("calculate_operating_income_yoy_growth_ratio",lambda v: 1 if v>15 else .7 if v>0 else .25 if v>-15 else 0),
+        ("calculate_parent_holder_net_profit_yoy_growth_ratio",lambda v: 1 if v>20 else .7 if v>0 else .2 if v>-20 else 0),
         ("sale_gross_margin",lambda v: 1 if v>40 else .7 if v>20 else .4 if v>10 else .2),
-        ("index_weighted_avg_roe",lambda v: 1 if v>15 else .7 if v>8 else .4 if v>3 else .1),
-        ("net_profit_cash_content",lambda v: 1 if v>1 else .7 if v>.7 else .4 if v>.3 else .1),
+        ("index_weighted_avg_roe",lambda v: 1 if v>15 else .7 if v>8 else .4 if v>3 else .1 if v>0 else 0),
+        # 现金含量接口返回百分数，例如239.45代表239.45%。
+        ("net_profit_cash_content",lambda v: 1 if v>100 else .7 if v>70 else .4 if v>30 else .2 if v>0 else 0),
     ]
     scores=[]
     for key,fn in fields:
         v=ind.get(key)
-        if v is not None: scores.append(fn(v)*20)
+        if v is not None:
+            scores.append(fn(v)*20)
     debt=ind.get("assets_debt_ratio")
-    if debt is not None: scores.append((1 if debt<40 else .7 if debt<60 else .35 if debt<75 else 0)*20)
+    if debt is not None:
+        scores.append((1 if debt<40 else .7 if debt<60 else .35 if debt<75 else 0)*20)
     return round(sum(scores)/len(scores),1) if scores else None
 
 def notice_tags(title):
@@ -108,22 +112,27 @@ def notice_tags(title):
     return p,n
 
 def main():
-    if not KEY: raise RuntimeError("缺少 HITHINK_FINANCE_API_KEY")
+    if not KEY:
+        raise RuntimeError("缺少 HITHINK_FINANCE_API_KEY")
     stocks=read_json(f"{DATA}/stocks.json",{})
     rows=stocks.get("items") or []
-    if not rows: raise RuntimeError("data/stocks.json为空，先运行原行情任务")
+    if not rows:
+        raise RuntimeError("data/stocks.json为空，先运行原行情任务")
     rows=[x for x in rows if x.get("thscode")]
     rows.sort(key=lambda x:candidate_score(x),reverse=True)
     candidates=rows[:MAX_CANDIDATES]
     cache=read_json(CACHE_PATH,{"fundamentals":{},"notices":{},"updated":{}})
+    cache.setdefault("fundamentals",{})
+    cache.setdefault("notices",{})
     period=report_period()
     now=time.time()
     errors=[]
     fundamentals=[]
     for i,x in enumerate(candidates):
         code=x["thscode"]; old=cache["fundamentals"].get(code,{})
-        if old.get("report")==period and now-old.get("ts",0)<24*3600:
-            rec=old
+        if old.get("report")==period and now-old.get("ts",0)<24*3600 and "indicators" in old:
+            # 评分逻辑升级后，用缓存原始指标立即重算，无需等待24小时。
+            rec={**old,"score":fundamental_grade(old.get("indicators") or {})}
         else:
             try:
                 d=api("/api/a-share/financials/indicators",{"thscode":code,"report":period}).get("data") or {}
@@ -145,7 +154,6 @@ def main():
             try:
                 d=api("/api/news/notice/list",{"thscode":code,"ctime":"0","limit":20,"classify":"all"}).get("data") or {}
                 items=d.get("items") or []
-                # 只取最近5条，避免公告详情接口调用量过大
                 selected=[]
                 for item in items[:5]:
                     p,n=notice_tags(item.get("title",""))
@@ -175,7 +183,6 @@ def main():
     for item in fundamentals:
         x=item["snapshot"]; code=item["thscode"]; f=item["fundamental"]
         auc=auction_by.get(code)
-        # 总分只对已有分项做归一化，不把缺失当零；市场/量价来自快照，基本面来自真实指标
         market=candidate_score(x)
         fs=f.get("score")
         a_score=None
@@ -194,7 +201,8 @@ def main():
       "status":"ok","source":"同花顺金融数据API","updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
       "universe_total":len(rows),"candidate_count":len(candidates),"report_period":period,
       "scoring":{"market_snapshot":55,"fundamental":30,"auction_final":15,
-                 "note":"这是候选股研究排序，不等同板块主线/龙头判定；没有接入板块热度、分钟线和资金流"},
+                 "fundamental_model_version":"2.0",
+                 "note":"财务评分按接口实际指标ID计算，现金含量按百分比阈值计分；这是候选股研究排序，不等同板块主线/龙头判定"},
       "fundamentals":[{"thscode":z["thscode"],"score":z["fundamental"].get("score"),"report":period,"status":z["fundamental"].get("status"),"indicators":z["fundamental"].get("indicators",{})} for z in output],
       "candidates":output,"notices":notices,"auction":{"status":auction_status,"stage":"final","items":auction_items},
       "limitations":["公告仅覆盖候选股，不是全市场逐股公告扫描","竞价为终态快照，不是盘中逐笔实时","当前公开API未向外开放主力资金流与分钟高频序列","隔夜海外指数、商品、汇率尚未接入外部数据源","主线识别需接入行业/概念板块行情与成分股数据"],
@@ -204,6 +212,7 @@ def main():
     print(f"Research refresh complete: candidates={len(output)}, notices={len(notices)}, auction={len(auction_items)}, errors={len(errors)}")
 
 if __name__=="__main__":
-    try: main()
+    try:
+        main()
     except Exception as e:
         print("ERROR:",e,file=sys.stderr); sys.exit(1)
