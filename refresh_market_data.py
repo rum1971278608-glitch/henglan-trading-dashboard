@@ -14,6 +14,13 @@ INDEX_CODES = ["000001.SH", "399001.SZ", "399006.SZ"]
 LIMIT_UP_PATH = "/api/a-share/special-data/limit-up-statistics"
 INDEX_PATH = "/api/a-share-index/prices/snapshot"
 
+# Keep this source file ASCII-only to avoid editor encoding corruption.
+SOURCE_LABEL = "\u540c\u82b1\u987a\u91d1\u878d\u6570\u636e API"
+TURNOVER_NOTE = (
+    "\u4e0a\u8bc1\u7efc\u6307\u4e0e\u6df1\u8bc1\u6210\u6307\u6210\u4ea4\u989d\u4e4b\u548c\uff1b"
+    "\u4e0d\u91cd\u590d\u7d2f\u52a0\u521b\u4e1a\u677f\u6307"
+)
+
 
 def api_get(path, params, api_key):
     query = urllib.parse.urlencode(params)
@@ -54,11 +61,9 @@ def api_get(path, params, api_key):
 def main():
     api_key = os.environ.get("HITHINK_FINANCE_API_KEY")
     if not api_key:
-        raise RuntimeError(
-            "Missing GitHub Actions secret HITHINK_FINANCE_API_KEY"
-        )
+        raise RuntimeError("Missing GitHub Actions secret HITHINK_FINANCE_API_KEY")
 
-    # ææ°è¡æå¿«ç§ï¼ææ¡£ç¡®è®¤ä½¿ç¨ thscodes åæ°ï¼ååºä½äº data.itemã
+    # The documented index snapshot endpoint requires comma-separated thscodes.
     index_response = api_get(
         INDEX_PATH, {"thscodes": ",".join(INDEX_CODES)}, api_key
     )
@@ -72,12 +77,10 @@ def main():
 
     missing = [code for code in INDEX_CODES if code not in indices]
     if missing:
-        raise RuntimeError(
-            f"Index API response missing requested codes: {missing}"
-        )
+        raise RuntimeError(f"Index API response missing requested codes: {missing}")
 
-    # ææ°å¿«ç§ä¸­ç turnover åä½ä¸ºäººæ°å¸åã
-    # ä¸è¯ç»¼æä¸æ·±è¯æææäº¤é¢ç¸å ï¼åä¸æ¿æå±äºæ·±å¸ï¼ä¸éå¤ç´¯å ã
+    # Turnover is in CNY. Add the Shanghai and Shenzhen broad indexes only;
+    # do not add ChiNext again because it is part of the Shenzhen market.
     sh_turnover = indices["000001.SH"].get("turnover")
     sz_turnover = indices["399001.SZ"].get("turnover")
 
@@ -90,7 +93,7 @@ def main():
     except (TypeError, ValueError) as exc:
         raise RuntimeError("Index API returned invalid turnover values") from exc
 
-    # æ¶¨åç»è®¡ä¸ºè¾å©æ°æ®ï¼è¥è¯¥æ¥å£ææ¶ä¸å¯ç¨ï¼ä¸ä¸¢å¼å·²åå¾çææ°è¡æã
+    # Limit-up statistics are optional; preserve index data if this endpoint fails.
     stats = None
     stats_error = None
     stats_request_id = None
@@ -111,7 +114,7 @@ def main():
 
     result = {
         "status": "ok",
-        "source": "åè±é¡ºéèæ°æ® API",
+        "source": SOURCE_LABEL,
         "updated_at": datetime.now(timezone.utc)
         .astimezone()
         .isoformat(timespec="seconds"),
@@ -121,7 +124,7 @@ def main():
             "turnover_sz": sz_turnover,
             "turnover_total": total_turnover,
             "turnover_unit": "CNY",
-            "turnover_note": "ä¸è¯ç»¼æä¸æ·±è¯æææäº¤é¢ä¹åï¼ä¸éå¤ç´¯å åä¸æ¿æ",
+            "turnover_note": TURNOVER_NOTE,
         },
         "sentiment_stats": stats,
         "sentiment_error": stats_error,
