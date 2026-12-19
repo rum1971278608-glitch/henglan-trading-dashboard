@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch a minimal A-share quote snapshot and write data/market.json."""
+"""Fetch A-share index snapshots and limit-up statistics from THS API."""
 import json
 import os
 import sys
@@ -9,58 +9,118 @@ import urllib.request
 from datetime import datetime, timezone
 
 BASE_URL = "https://fuyao.aicubes.cn"
-API_PATH = "/api/a-share/prices/snapshot"
-TICKERS = ["600519.SH"]  # Initial connectivity test; expand after confirming API access.
+INDEX_CODES = ["000001.SH", "399001.SZ", "399006.SZ"]
+LIMIT_UP_PATH = "/api/a-share/special-data/limit-up-statistics"
+INDEX_PATH = "/api/a-share-index/prices/snapshot"
 
-def main():
-    api_key = os.environ.get("HITHINK_FINANCE_API_KEY")
-    if not api_key:
-        raise RuntimeError("Missing GitHub Actions secret: HITHINK_FINANCE_API_KEY")
 
-    query = urllib.parse.urlencode({"thscodes": ",".join(TICKERS)})
-    url = f"{BASE_URL}{API_PATH}?{query}"
-    req = urllib.request.Request(
+def api_get(path, params, api_key):
+    query = urllib.parse.urlencode(params)
+    url = f"{BASE_URL}{path}?{query}" if query else f"{BASE_URL}{path}"
+    request = urllib.request.Request(
         url,
         headers={
             "X-api-key": api_key,
             "Accept": "application/json",
-            "User-Agent": "HenglanTradingDashboard/1.0",
+            "User-Agent": "HenglanTradingDashboard/1.1",
         },
         method="GET",
     )
-
     try:
-        with urllib.request.urlopen(req, timeout=30) as response:
-            raw = response.read().decode("utf-8")
-            http_status = response.status
+        with urllib.request.urlopen(request, timeout=30) as response:
+            body = response.read().decode("utf-8")
+            status = response.status
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"API HTTP error {exc.code}: {detail[:500]}") from exc
+        raise RuntimeError(f"{path}: HTTP {exc.code}: {detail[:500]}") from exc
     except urllib.error.URLError as exc:
-        raise RuntimeError(f"API connection error: {exc}") from exc
+        raise RuntimeError(f"{path}: connection error: {exc}") from exc
 
-    payload = json.loads(raw)
-    if http_status != 200 or payload.get("code") != 0:
-        raise RuntimeError(f"API returned unsuccessful response: {json.dumps(payload, ensure_ascii=False)[:1000]}")
+    payload = json.loads(body)
+    if status != 200 or not isinstance(payload, dict) or payload.get("code") != 0:
+        raise RuntimeError(
+            f"{path}: API returned error: "
+            f"{json.dumps(payload, ensure_ascii=False)[:800]}"
+        )
+    return payload
+
+
+def main():
+    api_key = os.environ.get("HITHINK_FINANCE_API_KEY")
+    if not api_key:
+        raise RuntimeError("Missing GitHub Actions secret HITHINK_FINANCE_API_KEY")
+
+    index_response = api_get(
+        INDEX_PATH, {"thscodes": ",".join(INDEX_CODES)}, api_key
+    )
+    index_data = index_response.get("data") or {}
+    index_items = index_data.get("item") or []
+    indices = {
+        item.get("thscode"): item
+        for item in index_items
+        if isinstance(item, dict) and item.get("thscode")
+    }
+
+    missing = [code for code in INDEX_CODES if code not in indices]
+    if missing:
+        raise RuntimeError(f"Index API response missing requested codes: {missing}")
+
+    # Index snapshot turnover is in CNY. Sum Shanghai and Shenzhen broad-index
+    # turnover to show the combined exchange turnover; do not add ChiNext again.
+    sh_turnover = indices["000001.SH"].get("turnover")
+    sz_turnover = indices["399001.SZ"].get("turnover")
+    total_turnover = (
+        float(sh_turnover) + float(sz_turnover)
+        if sh_turnover is not None and sz_turnover is not None
+        else None
+    )
+
+    stats = None
+    stats_error = None
+    stats_request_id = None
+    try:
+        stats_response = api_get(LIMIT_UP_PATH, {}, api_key)
+        stats = stats_response.get("data")
+        stats_request_id = stats_response.get("request_id")
+        if not isinstance(stats, dict):
+            raise RuntimeError("Limit-up statistics response data is not an object")
+    except Exception as exc:
+        # Keep valid index data even if the optional market breadth endpoint fails.
+        stats_error = str(exc)
+        print(f"WARNING: limit-up statistics unavailable: {stats_error}", file=sys.stderr)
 
     result = {
         "status": "ok",
-        "source": "同花顺 API",
+        "source": "åè±é¡ºéèæ°æ® API",
         "updated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "tickers": TICKERS,
-        "data": payload.get("data"),
-        "request_id": payload.get("request_id"),
+        "indices": indices,
+        "market": {
+            "turnover_sh": sh_turnover,
+            "turnover_sz": sz_turnover,
+            "turnover_total": total_turnover,
+            "turnover_unit": "CNY",
+            "turnover_note": "ä¸è¯ç»¼æä¸æ·±è¯æææäº¤é¢ä¹åï¼ä¸éå¤ç´¯å åä¸æ¿æ",
+        },
+        "sentiment_stats": stats,
+        "sentiment_error": stats_error,
+        "request_ids": {
+            "indices": index_response.get("request_id"),
+            "limit_up": stats_request_id,
+        },
     }
 
     os.makedirs("data", exist_ok=True)
-    with open("data/market.json", "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-    print("Market data refreshed successfully.")
+    temp_path = "data/market.json.tmp"
+    with open(temp_path, "w", encoding="utf-8") as file:
+        json.dump(result, file, ensure_ascii=False, indent=2)
+    os.replace(temp_path, "data/market.json")
+    print("Market data refreshed. Indexes:", ", ".join(indices.keys()))
+    print("Limit-up statistics:", "available" if stats is not None else "unavailable")
+
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        # Fail the workflow visibly; do not overwrite the last good data with fake values.
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
