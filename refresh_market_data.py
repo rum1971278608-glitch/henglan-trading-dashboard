@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Fetch A-share index snapshots and limit-up statistics from THS API."""
+"""Refresh full-market A-share snapshots plus index and sentiment data."""
 
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -11,15 +12,12 @@ from datetime import datetime, timezone
 
 BASE_URL = "https://fuyao.aicubes.cn"
 INDEX_CODES = ["000001.SH", "399001.SZ", "399006.SZ"]
-LIMIT_UP_PATH = "/api/a-share/special-data/limit-up-statistics"
 INDEX_PATH = "/api/a-share-index/prices/snapshot"
-
-# Keep this source file ASCII-only to avoid editor encoding corruption.
+STOCKS_PATH = "/api/a-share/prices/snapshot"
+LIMIT_UP_PATH = "/api/a-share/special-data/limit-up-statistics"
+PAGE_SIZE = int(os.environ.get("A_SHARE_PAGE_SIZE", "500"))
+MAX_RETRIES = 3
 SOURCE_LABEL = "\u540c\u82b1\u987a\u91d1\u878d\u6570\u636e API"
-TURNOVER_NOTE = (
-    "\u4e0a\u8bc1\u7efc\u6307\u4e0e\u6df1\u8bc1\u6210\u6307\u6210\u4ea4\u989d\u4e4b\u548c\uff1b"
-    "\u4e0d\u91cd\u590d\u7d2f\u52a0\u521b\u4e1a\u677f\u6307"
-)
 
 
 def api_get(path, params, api_key):
@@ -27,35 +25,86 @@ def api_get(path, params, api_key):
     url = f"{BASE_URL}{path}?{query}" if query else f"{BASE_URL}{path}"
     request = urllib.request.Request(
         url,
-        headers={
-            "X-api-key": api_key,
-            "Accept": "application/json",
-            "User-Agent": "HenglanTradingDashboard/1.1",
-        },
+        headers={"X-api-key": api_key, "Accept": "application/json",
+                 "User-Agent": "HenglanTradingDashboard/2.0"},
         method="GET",
     )
+    last_error = None
+    for attempt in range(MAX_RETRIES):
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                body = response.read().decode("utf-8")
+                status = response.status
+            payload = json.loads(body)
+            if status != 200 or not isinstance(payload, dict) or payload.get("code") != 0:
+                raise RuntimeError(
+                    f"{path}: API error: {json.dumps(payload, ensure_ascii=False)[:600]}"
+                )
+            return payload
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            last_error = RuntimeError(f"{path}: HTTP {exc.code}: {detail[:400]}")
+            if exc.code not in (429, 500, 502, 503, 504):
+                raise last_error from exc
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            last_error = RuntimeError(f"{path}: {exc}")
+        if attempt < MAX_RETRIES - 1:
+            time.sleep(2 ** attempt)
+    raise last_error or RuntimeError(f"{path}: request failed")
 
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            body = response.read().decode("utf-8")
-            status = response.status
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"{path}: HTTP {exc.code}: {detail[:500]}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"{path}: connection error: {exc}") from exc
 
-    try:
-        payload = json.loads(body)
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(f"{path}: API returned invalid JSON: {body[:500]}") from exc
+def fetch_all_a_shares(api_key):
+    if PAGE_SIZE < 1 or PAGE_SIZE > 1000:
+        raise RuntimeError("A_SHARE_PAGE_SIZE must be between 1 and 1000")
 
-    if status != 200 or not isinstance(payload, dict) or payload.get("code") != 0:
+    rows = []
+    seen = set()
+    expected_total = None
+    offset = 0
+    page_count = 0
+
+    while True:
+        payload = api_get(STOCKS_PATH, {"limit": PAGE_SIZE, "offset": offset}, api_key)
+        data = payload.get("data") or {}
+        items = data.get("item") or []
+        if not isinstance(items, list):
+            raise RuntimeError(f"Invalid item list at offset={offset}")
+        total = data.get("total")
+        if total is not None:
+            total = int(total)
+            if expected_total is None:
+                expected_total = total
+            elif expected_total != total:
+                raise RuntimeError(
+                    f"Market universe changed during pagination: {expected_total} -> {total}"
+                )
+
+        for item in items:
+            if not isinstance(item, dict) or not item.get("thscode"):
+                continue
+            code = item["thscode"]
+            if code in seen:
+                raise RuntimeError(f"Duplicate stock in paginated result: {code}")
+            seen.add(code)
+            rows.append(item)
+
+        page_count += 1
+        print(f"Fetched page {page_count}: {len(items)} rows; total collected={len(rows)}")
+        if expected_total is not None and len(rows) >= expected_total:
+            break
+        if len(items) < PAGE_SIZE:
+            break
+        offset += len(items)
+
+    if not rows:
+        raise RuntimeError("Full-market snapshot returned zero stocks")
+    if expected_total is not None and len(rows) != expected_total:
         raise RuntimeError(
-            f"{path}: API returned error: "
-            f"{json.dumps(payload, ensure_ascii=False)[:800]}"
+            f"Incomplete full-market snapshot: collected {len(rows)} of {expected_total}"
         )
-    return payload
+
+    rows.sort(key=lambda x: x["thscode"])
+    return rows, expected_total, page_count
 
 
 def main():
@@ -63,37 +112,29 @@ def main():
     if not api_key:
         raise RuntimeError("Missing GitHub Actions secret HITHINK_FINANCE_API_KEY")
 
-    # The documented index snapshot endpoint requires comma-separated thscodes.
+    stocks, universe_total, page_count = fetch_all_a_shares(api_key)
+
+    # Retain the existing index cards and sentiment summary.
     index_response = api_get(
         INDEX_PATH, {"thscodes": ",".join(INDEX_CODES)}, api_key
     )
     index_data = index_response.get("data") or {}
     index_items = index_data.get("item") or []
     indices = {
-        item.get("thscode"): item
-        for item in index_items
+        item.get("thscode"): item for item in index_items
         if isinstance(item, dict) and item.get("thscode")
     }
-
     missing = [code for code in INDEX_CODES if code not in indices]
     if missing:
-        raise RuntimeError(f"Index API response missing requested codes: {missing}")
+        raise RuntimeError(f"Index API response missing codes: {missing}")
 
-    # Turnover is in CNY. Add the Shanghai and Shenzhen broad indexes only;
-    # do not add ChiNext again because it is part of the Shenzhen market.
     sh_turnover = indices["000001.SH"].get("turnover")
     sz_turnover = indices["399001.SZ"].get("turnover")
+    total_turnover = (
+        float(sh_turnover) + float(sz_turnover)
+        if sh_turnover is not None and sz_turnover is not None else None
+    )
 
-    try:
-        total_turnover = (
-            float(sh_turnover) + float(sz_turnover)
-            if sh_turnover is not None and sz_turnover is not None
-            else None
-        )
-    except (TypeError, ValueError) as exc:
-        raise RuntimeError("Index API returned invalid turnover values") from exc
-
-    # Limit-up statistics are optional; preserve index data if this endpoint fails.
     stats = None
     stats_error = None
     stats_request_id = None
@@ -102,51 +143,69 @@ def main():
         stats = stats_response.get("data")
         stats_request_id = stats_response.get("request_id")
         if not isinstance(stats, dict):
-            raise RuntimeError(
-                "Limit-up statistics response data is not an object"
-            )
+            raise RuntimeError("Limit-up statistics response data is not an object")
     except Exception as exc:
         stats_error = str(exc)
-        print(
-            f"WARNING: limit-up statistics unavailable: {stats_error}",
-            file=sys.stderr,
-        )
+        print(f"WARNING: limit-up statistics unavailable: {stats_error}", file=sys.stderr)
 
-    result = {
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    os.makedirs("data", exist_ok=True)
+
+    stocks_result = {
         "status": "ok",
         "source": SOURCE_LABEL,
-        "updated_at": datetime.now(timezone.utc)
-        .astimezone()
-        .isoformat(timespec="seconds"),
+        "updated_at": now,
+        "universe_total": universe_total if universe_total is not None else len(stocks),
+        "returned_count": len(stocks),
+        "page_count": page_count,
+        "fields_note": (
+            "Snapshot fields are limited to those returned by the provider. "
+            "Missing fields are not fabricated."
+        ),
+        "items": stocks,
+    }
+    with open("data/stocks.json.tmp", "w", encoding="utf-8") as f:
+        json.dump(stocks_result, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+    os.replace("data/stocks.json.tmp", "data/stocks.json")
+
+    market_result = {
+        "status": "ok",
+        "source": SOURCE_LABEL,
+        "updated_at": now,
         "indices": indices,
         "market": {
             "turnover_sh": sh_turnover,
             "turnover_sz": sz_turnover,
             "turnover_total": total_turnover,
             "turnover_unit": "CNY",
-            "turnover_note": TURNOVER_NOTE,
         },
         "sentiment_stats": stats,
         "sentiment_error": stats_error,
+        "universe": {
+            "total": stocks_result["universe_total"],
+            "returned": len(stocks),
+            "coverage_pct": round(
+                len(stocks) / stocks_result["universe_total"] * 100, 2
+            ) if stocks_result["universe_total"] else None,
+            "pages": page_count,
+            "file": "data/stocks.json",
+        },
         "request_ids": {
             "indices": index_response.get("request_id"),
             "limit_up": stats_request_id,
         },
     }
+    with open("data/market.json.tmp", "w", encoding="utf-8") as f:
+        json.dump(market_result, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace("data/market.json.tmp", "data/market.json")
 
-    os.makedirs("data", exist_ok=True)
-    temp_path = "data/market.json.tmp"
-    with open(temp_path, "w", encoding="utf-8") as file:
-        json.dump(result, file, ensure_ascii=False, indent=2)
-        file.write("\n")
-    os.replace(temp_path, "data/market.json")
-
-    print("Market data refreshed.")
-    print("Indexes:", ", ".join(indices.keys()))
-    print(
-        "Limit-up statistics:",
-        "available" if stats is not None else "unavailable",
-    )
+    print("Full-market A-share snapshot refreshed.")
+    print(f"Universe: {stocks_result['universe_total']}; returned: {len(stocks)}")
+    print(f"Coverage: {market_result['universe']['coverage_pct']}%; pages: {page_count}")
+    print("Stock file: data/stocks.json")
+    print("Index and sentiment data:", "available" if stats is not None else "partial")
 
 
 if __name__ == "__main__":
