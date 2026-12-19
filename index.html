@@ -1,80 +1,121 @@
-// 衡澜模型：读取 GitHub Actions 定时生成的同花顺行情数据
-async function loadRealMarketData() {
-  const status = document.querySelector('.status span:nth-child(2)');
-  const cards = document.querySelectorAll('#overview .stats .stat');
-  const codeNames = {
-    '000001.SH': '上证指数',
-    '399001.SZ': '深证成指',
-    '399006.SZ': '创业板指'
-  };
-
-  function formatIndex(item) {
-    const price = Number(item.last_price);
-    const change = Number(item.price_change_ratio_pct);
-    if (!Number.isFinite(price) || !Number.isFinite(change)) return '暂无数据';
-    const cls = change >= 0 ? 'up' : 'down';
-    const arrow = change >= 0 ? '▲' : '▼';
-    return price.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
-      ' <small class="' + cls + '" style="font-size:12px">' +
-      arrow + ' ' + Math.abs(change).toFixed(2) + '%</small>';
-  }
-
-  try {
-    const response = await fetch('./data/market.json?t=' + Date.now(), {cache: 'no-store'});
-    if (!response.ok) throw new Error('行情文件读取失败：HTTP ' + response.status);
-
-    const result = await response.json();
-    if (result.status !== 'ok' || !result.indices || !result.market) {
-      throw new Error('行情数据结构不完整');
-    }
-
-    const codes = ['000001.SH', '399001.SZ', '399006.SZ'];
-    codes.forEach((code, index) => {
-      const item = result.indices[code];
-      if (!item) throw new Error('缺少指数数据：' + code);
-      cards[index].querySelector('.label').textContent = codeNames[code];
-      cards[index].querySelector('.value').innerHTML = formatIndex(item);
-    });
-
-    const turnover = Number(result.market.turnover_total);
-    cards[3].querySelector('.label').textContent = '两市成交额';
-    cards[3].querySelector('.value').textContent = Number.isFinite(turnover)
-      ? (turnover / 1e12).toFixed(2) + '万亿'
-      : '暂无数据';
-
-    const stats = result.sentiment_stats;
-    cards[4].querySelector('.label').textContent = '涨停与市场情绪';
-    if (stats && stats.limit_up_stock_count != null) {
-      const rate = stats.seal_rate == null ? null : Number(stats.seal_rate) * 100;
-      const rateText = Number.isFinite(rate) ? '封板率 ' + rate.toFixed(1) + '%' : '封板率暂无';
-      cards[4].querySelector('.value').innerHTML =
-        Number(stats.limit_up_stock_count) + '家涨停' +
-        ' <small style="font-size:12px;color:#9bb5d7">' + rateText + '</small>';
-      const bar = cards[4].querySelector('.bar i');
-      if (bar && Number.isFinite(rate)) bar.style.width = Math.max(0, Math.min(100, rate)) + '%';
-    } else {
-      cards[4].querySelector('.value').textContent = '统计暂不可用';
-    }
-
-    if (status) {
-      status.textContent = stats ? '同花顺行情已连接' : '指数已连接 · 情绪统计暂不可用';
-      status.style.color = '#12c98b';
-    }
-
-    const updateTime = new Date(result.updated_at).toLocaleString('zh-CN');
-    document.querySelector('.mobile-title').dataset.updated = updateTime;
-  } catch (error) {
-    if (status) {
-      status.textContent = '行情数据异常';
-      status.style.color = '#ff4c57';
-    }
-    cards.forEach(card => {
-      const value = card.querySelector('.value');
-      if (value) value.textContent = '暂无数据';
-    });
-    console.error('衡澜行情加载失败：', error);
-  }
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071329">
+<title>衡澜模型 · AI交易工作台</title>
+<style>
+:root{--bg:#061126;--panel:#0b1b37;--panel2:#10264a;--line:#1c3b67;--text:#eaf2ff;--muted:#91a9cc;--blue:#168cff;--cyan:#29c5ff;--green:#12c98b;--red:#ff5966;--gold:#ffbd45}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12336b 0,#071329 48%,#050d1d 100%);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit}.top{height:64px;position:sticky;top:0;z-index:5;background:#07152bf2;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1ab8ff,#1453d5);display:grid;place-items:center;font-size:23px}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.status{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.layout{display:grid;grid-template-columns:190px 1fr;min-height:calc(100vh - 64px)}aside{padding:18px 12px;border-right:1px solid #142c50;background:#07152b}.nav{width:100%;text-align:left;border:0;background:transparent;color:#a9bddb;padding:12px;border-radius:9px;margin:3px 0}.nav.active,.nav:hover{background:linear-gradient(100deg,#126ce6,#1046a6);color:#fff}
+main{padding:20px;max-width:1600px;width:100%;margin:auto}.heading{display:flex;justify-content:space-between;align-items:center;margin:2px 0 16px}.heading h1{font-size:22px;margin:0}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;gap:12px}.stats{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}.card{background:linear-gradient(145deg,#0d2040ee,#091831f5);border:1px solid #1a3a68;border-radius:13px;min-width:0;overflow:hidden}.stat{padding:14px 16px;min-height:90px}.label{color:#9eb4d5;font-size:12px}.value{font-size:23px;font-weight:800;margin-top:4px}.up{color:var(--red)}.down{color:var(--green)}
+.row{grid-template-columns:1.4fr 1fr;margin-bottom:14px}.section-title{padding:14px 16px 9px;font-weight:750;font-size:15px}.pad{padding:0 16px 15px}.metric{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #193253;color:#adc1df}.metric strong{color:#f4f8ff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px}.input{background:#07162d;border:1px solid #24436d;color:#eaf3ff;border-radius:8px;padding:9px 11px;min-width:0}.search{flex:1;min-width:180px}.btn{border:1px solid #237bd5;background:linear-gradient(100deg,#146fe3,#104caa);border-radius:9px;padding:9px 14px;color:#fff}
+.tablewrap{overflow:auto;max-height:62vh}.table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.table th{position:sticky;top:0;background:#0c1a33;color:#8ea9ce;text-align:left;font-weight:500;padding:11px 12px}.table td{padding:10px 12px;border-top:1px solid #172f53}.table tr:hover{background:#10294d}.pagination{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:var(--muted);font-size:12px}.pagination button{border:1px solid var(--line);background:#10264a;border-radius:7px;padding:6px 10px;margin-left:5px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;background:#103b67;color:#67caff;font-size:11px}.note{padding:12px 15px;color:#9fb5d5;font-size:12px}
+#message{padding:10px 15px;color:var(--gold);font-size:12px}.mobile-nav{display:none}
+@media(max-width:850px){.layout{display:block}aside{display:none}main{padding:12px 10px 84px}.top{height:56px;padding:0 12px}.brand{font-size:16px}.status{font-size:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{min-height:76px;padding:10px}.stats .stat:last-child{grid-column:1/3}.value{font-size:19px}.row{grid-template-columns:1fr}.heading h1{font-size:19px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:8;background:#07152bf5;border-top:1px solid var(--line);justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}.mobile-nav button{border:0;background:none;color:#9ab1d2;font-size:11px}.mobile-nav button.active{color:#4bbaff}.tablewrap{max-height:58vh}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><div class="logo">≈</div><div>衡澜模型<small>AI TRADING WORKBENCH</small></div></div><div class="status"><span class="dot" id="dot"></span><span id="status">正在连接真实行情…</span><span id="clock"></span></div></header>
+<div class="layout">
+<aside>
+<button class="nav active" data-target="overview">⌂　市场总览</button>
+<button class="nav" data-target="universe">◎　全市场行情</button>
+<button class="nav" data-target="analysis">✦　数据说明</button>
+<div style="margin-top:28px;padding:14px;border:1px solid var(--line);border-radius:12px;color:#9db6db;font-size:12px">衡澜模型<br><br>让数据更有价值<br>让交易更有逻辑<br><br><span class="badge">真实行情 · 只读分析</span></div>
+</aside>
+<main>
+<section id="overview">
+<div class="heading"><div><h1>市场总览</h1><div class="muted">沪深北A股全市场行情工作台</div></div><span class="badge" id="updated">数据更新时间：读取中</span></div>
+<div class="grid stats">
+<div class="card stat"><div class="label">上证指数</div><div class="value" id="sh">—</div><div class="muted" id="shc">等待数据</div></div>
+<div class="card stat"><div class="label">深证成指</div><div class="value" id="sz">—</div><div class="muted" id="szc">等待数据</div></div>
+<div class="card stat"><div class="label">创业板指</div><div class="value" id="cy">—</div><div class="muted" id="cyc">等待数据</div></div>
+<div class="card stat"><div class="label">沪深两市成交额</div><div class="value" id="turnover">—</div><div class="muted">按指数接口返回值汇总</div></div>
+<div class="card stat"><div class="label">A股覆盖数量</div><div class="value" id="coverage">—</div><div class="muted" id="pages">等待数据</div></div>
+</div>
+<div class="grid row">
+<div class="card"><div class="section-title">全市场数据状态</div><div class="pad">
+<div class="metric"><span>数据来源</span><strong>同花顺金融数据 API</strong></div>
+<div class="metric"><span>股票覆盖率</span><strong id="coverage2">—</strong></div>
+<div class="metric"><span>成功获取 / 股票总数</span><strong id="counts">—</strong></div>
+<div class="metric"><span>最后更新时间</span><strong id="time2">—</strong></div>
+<div class="metric"><span>数据性质</span><strong>接口实际返回 · 非模拟行情</strong></div>
+</div></div>
+<div class="card"><div class="section-title">涨停情绪数据</div><div class="pad">
+<div class="metric"><span>涨停家数</span><strong id="limitup">—</strong></div>
+<div class="metric"><span>触及涨停家数</span><strong id="touched">—</strong></div>
+<div class="metric"><span>炸板家数</span><strong id="opened">—</strong></div>
+<div class="metric"><span>封板率</span><strong id="seal">—</strong></div>
+<div class="muted" id="sentimentDate">情绪数据日期：—</div>
+</div></div>
+</div>
+<div class="card"><div class="section-title">全市场股票快速入口</div><div class="toolbar"><input class="input search" id="quickSearch" placeholder="输入股票代码或名称（当前快照接口仅提供代码）"><button class="btn" onclick="showPage('universe')">进入5587只股票列表 →</button></div><div class="note">当前已接入全市场快照数据。名称、行业、历史K线、财务及资金流等字段尚未由当前接口提供，不会用虚构数据填充。</div></div>
+</section>
+<section id="universe" style="display:none">
+<div class="heading"><div><h1>全市场行情</h1><div class="muted">沪深北A股 · 全量快照 · 可搜索、排序、分页</div></div><span class="badge" id="stockCount">加载中</span></div>
+<div class="card"><div class="toolbar">
+<input class="input search" id="search" placeholder="搜索股票代码 / 市场代码">
+<select class="input" id="marketFilter"><option value="">全部市场</option><option value=".SH">沪市</option><option value=".SZ">深市</option><option value=".BJ">北交所</option></select>
+<select class="input" id="sort"><option value="default">默认代码排序</option><option value="change_desc">涨幅从高到低</option><option value="change_asc">跌幅从高到低</option><option value="turnover_desc">成交额从高到低</option><option value="price_desc">价格从高到低</option></select>
+<select class="input" id="pageSize"><option>50</option><option>100</option><option>200</option></select>
+</div><div id="message">正在读取全市场股票文件…</div>
+<div class="tablewrap"><table class="table"><thead><tr><th>序号</th><th>股票代码</th><th>最新价</th><th>涨跌额</th><th>涨跌幅</th><th>开盘</th><th>最高</th><th>最低</th><th>昨收</th><th>成交量</th><th>成交额</th></tr></thead><tbody id="stockRows"><tr><td colspan="11">正在加载数据…</td></tr></tbody></table></div>
+<div class="pagination"><span id="pageInfo">—</span><div><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+</div></section>
+<section id="analysis" style="display:none"><div class="heading"><div><h1>数据说明</h1><div class="muted">明确区分已接入数据与尚未接入能力</div></div></div><div class="card"><div class="section-title">当前已接入</div><div class="pad"><div class="metric"><span>全市场股票快照</span><strong class="up">已接入</strong></div><div class="metric"><span>三大指数快照</span><strong class="up">已接入</strong></div><div class="metric"><span>沪深成交额汇总</span><strong class="up">已接入</strong></div><div class="metric"><span>涨停情绪统计</span><strong class="up">接口可用时接入</strong></div></div><div class="section-title">后续待开发（当前不可冒充已完成）</div><div class="pad"><div class="metric"><span>股票名称 / 行业 / 概念</span><strong>待接入</strong></div><div class="metric"><span>历史日K / 分时 / 分钟K</span><strong>待接入</strong></div><div class="metric"><span>财务 / 估值 / 业绩预告</span><strong>待接入</strong></div><div class="metric"><span>资金流 / 板块排名 / 龙虎榜</span><strong>待接入</strong></div><div class="metric"><span>策略回测 / AI评分</span><strong>待接入</strong></div></div></div></section>
+</main></div>
+<nav class="mobile-nav"><button class="active" data-target="overview">⌂ 首页</button><button data-target="universe">◎ 行情</button><button data-target="analysis">✦ 数据</button></nav>
+<script>
+let stocks=[],currentPage=1,marketData=null;
+const $=id=>document.getElementById(id);
+function fmt(n,d=2){let x=Number(n);return Number.isFinite(x)?x.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'}
+function money(n){let x=Number(n);if(!Number.isFinite(x))return '—';return x>=1e12?(x/1e12).toFixed(2)+'万亿':x>=1e8?(x/1e8).toFixed(2)+'亿':x.toLocaleString('zh-CN')}
+function cls(n){return Number(n)>=0?'up':'down'}
+function setIndex(code,priceId,changeId){let x=marketData?.indices?.[code];if(!x)return;$(priceId).textContent=fmt(x.last_price);$(changeId).textContent=(Number(x.price_change_ratio_pct)>=0?'▲ ':'▼ ')+fmt(Math.abs(Number(x.price_change_ratio_pct)))+'%';$(changeId).className=cls(x.price_change_ratio_pct)}
+function showPage(id){['overview','universe','analysis'].forEach(x=>$(x).style.display=x===id?'block':'none');document.querySelectorAll('[data-target]').forEach(b=>b.classList.toggle('active',b.dataset.target===id));window.scrollTo(0,0);if(id==='universe')renderStocks()}
+async function loadData(){
+ try{
+  const [mr,sr]=await Promise.all([fetch('./data/market.json?t='+Date.now(),{cache:'no-store'}),fetch('./data/stocks.json?t='+Date.now(),{cache:'no-store'})]);
+  if(!mr.ok||!sr.ok)throw new Error('行情文件未找到（HTTP '+mr.status+'/'+sr.status+'）');
+  marketData=await mr.json();const sd=await sr.json();
+  if(marketData.status!=='ok'||sd.status!=='ok'||!Array.isArray(sd.items))throw new Error('数据格式校验失败');
+  stocks=sd.items;const u=marketData.universe||{};
+  setIndex('000001.SH','sh','shc');setIndex('399001.SZ','sz','szc');setIndex('399006.SZ','cy','cyc');
+  $('turnover').textContent=money(marketData.market?.turnover_total);
+  $('coverage').textContent=(u.returned??stocks.length).toLocaleString()+' / '+(u.total??sd.universe_total??stocks.length).toLocaleString();
+  $('coverage2').textContent=(u.coverage_pct??100)+'%';$('counts').textContent=(sd.returned_count??stocks.length)+' / '+(sd.universe_total??stocks.length);
+  $('pages').textContent=(sd.page_count??'—')+'页分页 · 覆盖率 '+(u.coverage_pct??100)+'%';
+  const t=new Date(sd.updated_at||marketData.updated_at);$('updated').textContent='更新于 '+t.toLocaleString('zh-CN');$('time2').textContent=t.toLocaleString('zh-CN');
+  const st=marketData.sentiment_stats||{};$('limitup').textContent=st.limit_up_stock_count??'—';$('touched').textContent=st.touched_limit_up_stock_count??'—';$('opened').textContent=st.open_stock_count??'—';$('seal').textContent=st.seal_rate==null?'—':fmt(st.seal_rate*100)+'%';$('sentimentDate').textContent='情绪数据日期：'+(st.trade_date||'—');
+  $('status').textContent='同花顺数据已连接 · '+stocks.length.toLocaleString()+'只';$('dot').style.background='var(--green)';$('stockCount').textContent=stocks.length.toLocaleString()+'只股票';
+  $('message').textContent='数据加载成功：'+stocks.length.toLocaleString()+'只股票。字段按接口真实返回展示。';
+  renderStocks();
+ }catch(e){$('status').textContent='数据读取失败';$('dot').style.background='var(--red)';$('message').textContent='读取失败：'+e.message;$('stockRows').innerHTML='<tr><td colspan="11">无法读取行情文件，请检查 data/stocks.json 与 data/market.json 是否已部署。</td></tr>'}
 }
-
-loadRealMarketData();
-setInterval(loadRealMarketData, 60000);
+function renderStocks(){
+ if(!stocks.length)return;
+ const q=($('search')?.value||$('quickSearch')?.value||'').trim().toLowerCase(),mf=$('marketFilter').value,sort=$('sort').value,size=Number($('pageSize').value);
+ let a=stocks.filter(x=>(String(x.thscode||'').toLowerCase().includes(q)||String(x.ticker||'').toLowerCase().includes(q))&&(!mf||String(x.thscode||'').endsWith(mf)));
+ if(sort==='change_desc')a.sort((x,y)=>(y.price_change_ratio_pct??-999)-(x.price_change_ratio_pct??-999));
+ if(sort==='change_asc')a.sort((x,y)=>(x.price_change_ratio_pct??999)-(y.price_change_ratio_pct??999));
+ if(sort==='turnover_desc')a.sort((x,y)=>(y.turnover??0)-(x.turnover??0));
+ if(sort==='price_desc')a.sort((x,y)=>(y.last_price??0)-(x.last_price??0));
+ const pages=Math.max(1,Math.ceil(a.length/size));currentPage=Math.min(currentPage,pages);const start=(currentPage-1)*size,part=a.slice(start,start+size);
+ $('stockRows').innerHTML=part.map((x,i)=>{const c=Number(x.price_change_ratio_pct)||0;return `<tr><td>${start+i+1}</td><td>${x.thscode||x.ticker||'—'}</td><td>${fmt(x.last_price)}</td><td class="${cls(x.price_change)}">${fmt(x.price_change)}</td><td class="${cls(c)}">${c>=0?'+':''}${fmt(c,2)}%</td><td>${fmt(x.open_price)}</td><td>${fmt(x.high_price)}</td><td>${fmt(x.low_price)}</td><td>${fmt(x.prev_price)}</td><td>${money(x.volume)}</td><td>${money(x.turnover)}</td></tr>`}).join('')||'<tr><td colspan="11">没有找到匹配股票</td></tr>';
+ $('pageInfo').textContent=`共 ${a.length.toLocaleString()} 只 · 第 ${currentPage}/${pages} 页 · 显示 ${part.length} 只`;
+}
+document.querySelectorAll('[data-target]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.target)));
+['search','marketFilter','sort','pageSize'].forEach(id=>$(id).addEventListener('input',()=>{currentPage=1;renderStocks()}));
+$('quickSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){ $('search').value=e.target.value;showPage('universe');renderStocks()}});
+$('prev').onclick=()=>{currentPage=Math.max(1,currentPage-1);renderStocks()};$('next').onclick=()=>{currentPage++;renderStocks()};
+function clock(){$('clock').textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false})}clock();setInterval(clock,1000);
+loadData();setInterval(loadData,600000);
+</script>
+</body></html>
