@@ -1,12 +1,12 @@
 {
   "status": "ok",
   "source": "同花顺 API",
-  "updated_at": "2026-12-19T00:23:29+00:00",
+  "updated_at": "2026-12-19T00:52:25+00:00",
   "tickers": [
     "600519.SH"
   ],
   "data": {
-    "timestamp": 1797639808000,
+    "timestamp": 1797641543000,
     "total": 1,
     "item": [
       {
@@ -24,5 +24,5 @@
       }
     ]
   },
-  "request_id": "ab15f144543844e7afe6a3dd9e9e6e7c"
+  "request_id": "da5915564e5c4c15861f8daae0adbebb"
 }
