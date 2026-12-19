@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fetch A-share index snapshots and limit-up statistics from THS API."""
+
 import json
 import os
 import sys
@@ -26,6 +27,7 @@ def api_get(path, params, api_key):
         },
         method="GET",
     )
+
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             body = response.read().decode("utf-8")
@@ -36,7 +38,11 @@ def api_get(path, params, api_key):
     except urllib.error.URLError as exc:
         raise RuntimeError(f"{path}: connection error: {exc}") from exc
 
-    payload = json.loads(body)
+    try:
+        payload = json.loads(body)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"{path}: API returned invalid JSON: {body[:500]}") from exc
+
     if status != 200 or not isinstance(payload, dict) or payload.get("code") != 0:
         raise RuntimeError(
             f"{path}: API returned error: "
@@ -48,8 +54,11 @@ def api_get(path, params, api_key):
 def main():
     api_key = os.environ.get("HITHINK_FINANCE_API_KEY")
     if not api_key:
-        raise RuntimeError("Missing GitHub Actions secret HITHINK_FINANCE_API_KEY")
+        raise RuntimeError(
+            "Missing GitHub Actions secret HITHINK_FINANCE_API_KEY"
+        )
 
+    # ææ°è¡æå¿«ç§ï¼ææ¡£ç¡®è®¤ä½¿ç¨ thscodes åæ°ï¼ååºä½äº data.itemã
     index_response = api_get(
         INDEX_PATH, {"thscodes": ",".join(INDEX_CODES)}, api_key
     )
@@ -63,18 +72,25 @@ def main():
 
     missing = [code for code in INDEX_CODES if code not in indices]
     if missing:
-        raise RuntimeError(f"Index API response missing requested codes: {missing}")
+        raise RuntimeError(
+            f"Index API response missing requested codes: {missing}"
+        )
 
-    # Index snapshot turnover is in CNY. Sum Shanghai and Shenzhen broad-index
-    # turnover to show the combined exchange turnover; do not add ChiNext again.
+    # ææ°å¿«ç§ä¸­ç turnover åä½ä¸ºäººæ°å¸åã
+    # ä¸è¯ç»¼æä¸æ·±è¯æææäº¤é¢ç¸å ï¼åä¸æ¿æå±äºæ·±å¸ï¼ä¸éå¤ç´¯å ã
     sh_turnover = indices["000001.SH"].get("turnover")
     sz_turnover = indices["399001.SZ"].get("turnover")
-    total_turnover = (
-        float(sh_turnover) + float(sz_turnover)
-        if sh_turnover is not None and sz_turnover is not None
-        else None
-    )
 
+    try:
+        total_turnover = (
+            float(sh_turnover) + float(sz_turnover)
+            if sh_turnover is not None and sz_turnover is not None
+            else None
+        )
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("Index API returned invalid turnover values") from exc
+
+    # æ¶¨åç»è®¡ä¸ºè¾å©æ°æ®ï¼è¥è¯¥æ¥å£ææ¶ä¸å¯ç¨ï¼ä¸ä¸¢å¼å·²åå¾çææ°è¡æã
     stats = None
     stats_error = None
     stats_request_id = None
@@ -83,16 +99,22 @@ def main():
         stats = stats_response.get("data")
         stats_request_id = stats_response.get("request_id")
         if not isinstance(stats, dict):
-            raise RuntimeError("Limit-up statistics response data is not an object")
+            raise RuntimeError(
+                "Limit-up statistics response data is not an object"
+            )
     except Exception as exc:
-        # Keep valid index data even if the optional market breadth endpoint fails.
         stats_error = str(exc)
-        print(f"WARNING: limit-up statistics unavailable: {stats_error}", file=sys.stderr)
+        print(
+            f"WARNING: limit-up statistics unavailable: {stats_error}",
+            file=sys.stderr,
+        )
 
     result = {
         "status": "ok",
         "source": "åè±é¡ºéèæ°æ® API",
-        "updated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "updated_at": datetime.now(timezone.utc)
+        .astimezone()
+        .isoformat(timespec="seconds"),
         "indices": indices,
         "market": {
             "turnover_sh": sh_turnover,
@@ -113,9 +135,15 @@ def main():
     temp_path = "data/market.json.tmp"
     with open(temp_path, "w", encoding="utf-8") as file:
         json.dump(result, file, ensure_ascii=False, indent=2)
+        file.write("\n")
     os.replace(temp_path, "data/market.json")
-    print("Market data refreshed. Indexes:", ", ".join(indices.keys()))
-    print("Limit-up statistics:", "available" if stats is not None else "unavailable")
+
+    print("Market data refreshed.")
+    print("Indexes:", ", ".join(indices.keys()))
+    print(
+        "Limit-up statistics:",
+        "available" if stats is not None else "unavailable",
+    )
 
 
 if __name__ == "__main__":
