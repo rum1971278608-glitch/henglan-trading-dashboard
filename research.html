@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071329"><title>衡澜模型｜短线研究中心</title>
+<style>
+:root{--bg:#061126;--panel:#0b1b37;--line:#1c3b67;--text:#eaf2ff;--muted:#91a9cc;--blue:#168cff;--green:#12c98b;--red:#ff5966;--gold:#ffbd45}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12336b 0,#071329 48%,#050d1d 100%);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:16px 20px;background:#07152bf2;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+a,button{color:inherit}a{color:#66c5ff;text-decoration:none}.wrap{max-width:1500px;margin:auto;padding:16px}
+.grid{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.card{background:linear-gradient(145deg,#0d2040ee,#091831f5);border:1px solid #1a3a68;border-radius:13px;padding:15px;min-width:0}
+.big{font-size:23px;font-weight:800}.label{font-size:12px;color:var(--muted)}
+.columns{grid-template-columns:1.2fr 1fr}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid #1b3558}th{color:#9db6d9;font-weight:600;position:sticky;top:0;background:#0c1a33}
+.pos{color:var(--red)}.neg{color:var(--green)}.badge{display:inline-block;border-radius:20px;padding:2px 8px;background:#103b67;color:#75caff;font-size:11px}
+.notice{padding:9px 0;border-bottom:1px solid #1b3558}.notice:last-child{border:0}.notice small{color:var(--muted)}
+.warn{color:var(--gold)}.btn{padding:8px 12px;border:1px solid #2879ce;border-radius:8px;background:#104caa}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.wrap{padding:10px}header{padding:12px}}
+</style></head><body>
+<header><div><h1>衡澜模型 · 短线研究中心</h1><div class="muted">基本面过滤｜公告催化｜竞价确认｜候选股评分</div></div><a class="btn" href="./index.html">返回市场总览</a></header>
+<div class="wrap">
+<div class="grid stats">
+<div class="card"><div class="label">候选股数量</div><div class="big" id="n">—</div><div class="muted">由全市场快照筛选</div></div>
+<div class="card"><div class="label">财务报告期</div><div class="big" id="period">—</div><div class="muted">指标缺失不会按0计</div></div>
+<div class="card"><div class="label">公告条目</div><div class="big" id="notices">—</div><div class="muted">仅候选股公告首屏</div></div>
+<div class="card"><div class="label">竞价数据状态</div><div class="big" id="auction">—</div><div class="muted">终态快照，非逐笔实时</div></div>
+</div>
+<div class="card" style="margin-bottom:12px"><h2>短线候选股综合评分</h2><div class="muted" id="updated">读取数据中…</div><div class="tablewrap"><table><thead><tr><th>排名</th><th>股票名称</th><th>股票代码</th><th>综合分</th><th>市场初筛</th><th>基本面分</th><th>竞价分</th><th>涨跌幅</th><th>成交额</th><th>竞价涨幅</th><th>财务状态</th></tr></thead><tbody id="stocks"><tr><td colspan="11">加载中…</td></tr></tbody></table></div></div>
+<div class="grid columns">
+<div class="card"><h2>隔夜公告与事件线索</h2><div class="muted">公告标题关键词分类，仅用于线索提示，必须点开原公告核实</div><div id="news">加载中…</div></div>
+<div class="card"><h2>数据边界与当前状态</h2><div id="limits" class="muted">加载中…</div></div>
+</div>
+<div class="muted" style="padding:14px 2px">评分用于研究排序，不构成买卖信号。数据更新时间以接口返回为准；GitHub Actions定时任务并非秒级实时服务。</div>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=(v,d=2)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d),
+money=v=>v==null?'—':Number(v)>=1e8?(Number(v)/1e8).toFixed(2)+'亿':Number(v).toLocaleString('zh-CN'),
+safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){try{
+const [r,sr]=await Promise.all([fetch('./data/research.json?t='+Date.now(),{cache:'no-store'}),fetch('./data/stocks.json?t='+Date.now(),{cache:'no-store'})]);
+if(!r.ok)throw Error('research.json尚未生成（HTTP '+r.status+'）');
+const d=await r.json(),sd=sr.ok?await sr.json():{};
+const nameMap=Object.fromEntries((sd.items||[]).map(z=>[z.thscode,z.name]).filter(z=>z[0]&&z[1]));
+$('n').textContent=d.candidate_count??'—';$('period').textContent=d.report_period??'—';$('notices').textContent=(d.notices||[]).length;$('auction').textContent=d.auction?.status==='ok'?'已取得':'不可用';
+$('updated').textContent='更新时间：'+new Date(d.updated_at).toLocaleString('zh-CN')+' · 数据源：'+safe(d.source);
+$('stocks').innerHTML=(d.candidates||[]).map((x,i)=>{const s=x.snapshot||{},a=x.auction||{},f=x.fundamental||{};let p=s.price_change_ratio_pct;const name=s.name||nameMap[x.thscode]||'名称待同步';return `<tr><td>${i+1}</td><td><b>${safe(name)}</b></td><td>${safe(x.thscode)}</td><td><b>${fmt(x.total_score,1)}</b></td><td>${fmt(x.market_score,1)}</td><td>${fmt(f.score,1)}</td><td>${fmt(x.auction_score,1)}</td><td class="${Number(p)>=0?'pos':'neg'}">${fmt(p)}%</td><td>${money(s.turnover)}</td><td>${a.auction_pct==null?'—':fmt(a.auction_pct)+'%'}</td><td>${safe(f.status||'—')}</td></tr>`}).join('')||'<tr><td colspan="11">暂无候选数据</td></tr>';
+$('news').innerHTML=(d.notices||[]).slice(0,100).map(x=>{let tags=[...(x.positive_tags||[]).map(t=>'<span class="badge">'+safe(t)+'</span>'),...(x.risk_tags||[]).map(t=>'<span class="badge warn">'+safe(t)+'</span>')].join(' ');return `<div class="notice"><b>${safe(x.title)}</b><div>${safe(x.name||nameMap[x.thscode]||'')} ${safe(x.thscode)} · ${safe(x.date||'日期未知')} ${tags}</div><small><a href="${safe(x.pc_url||'#')}" target="_blank" rel="noopener">查看原公告 ↗</a></small></div>`}).join('')||'<div class="muted">暂无公告记录或接口暂不可用。</div>';
+$('limits').innerHTML='<ul>'+((d.limitations||[]).map(x=>'<li>'+safe(x)+'</li>').join(''))+'</ul>'+((d.errors||[]).length?'<p class="warn">接口异常：'+(d.errors||[]).slice(0,5).map(safe).join('；')+'</p>':'');
+}catch(e){$('updated').textContent='数据读取失败：'+e.message;$('stocks').innerHTML='<tr><td colspan="11">请确认Actions已运行成功并生成 data/research.json。</td></tr>'}}
+load();setInterval(load,600000);
+</script></body></html>
