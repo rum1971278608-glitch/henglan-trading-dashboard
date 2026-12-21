@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071329">
+<title>衡澜模型·主线与龙头</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071329;color:#eaf2ff;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:16px;background:#0b1b37;border-bottom:1px solid #24436d}
+h1{font-size:20px;margin:0 0 3px}.muted,small{color:#91a9cc}
+.wrap{max-width:1400px;margin:auto;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.card{background:#0b1b37;border:1px solid #1c3b67;border-radius:12px;padding:13px;margin-bottom:11px;min-width:0}
+.num{font-size:22px;font-weight:800}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+input,select,button{background:#07162d;color:#eaf2ff;border:1px solid #294a78;border-radius:8px;padding:10px;font:inherit}
+input{flex:1;min-width:150px}button{background:#1858b7;border:0;cursor:pointer}
+.board{border:1px solid #24436d;border-radius:11px;margin:10px 0;overflow:hidden;background:#091a34}
+.board-head{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(4,minmax(75px,.55fr));gap:10px;align-items:center;padding:12px;background:#0d2141}
+.board-name{font-size:15px;font-weight:800}.board-meta{font-size:11px;color:#91a9cc}
+.score{font-size:17px;font-weight:800;color:#ffd16a}.up{color:#ff6874}.down{color:#20d6a0}
+.leaders{padding:10px 12px 12px}
+.leader-title{font-size:12px;color:#91a9cc;margin-bottom:7px}
+.stock-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stock{background:#0d2343;border:1px solid #1e416d;border-radius:9px;padding:9px;min-width:0}
+.stock-top{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.stock-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stock-code{font-size:11px;color:#91a9cc;margin-top:2px}
+.stock-score{font-weight:800;color:#ffd16a;white-space:nowrap}
+.stock-meta{display:flex;gap:9px;flex-wrap:wrap;font-size:11px;margin-top:6px;color:#b8cce8}
+.badge{display:inline-block;background:#164675;color:#9bd8ff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px}
+.empty{color:#91a9cc;font-size:12px;padding:8px 0}
+.note{font-size:12px;color:#91a9cc;line-height:1.7}
+@media(max-width:760px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .board-head{grid-template-columns:1fr 1fr;gap:5px}
+ .board-head .board-main{grid-column:1/3}
+ .stock-list{grid-template-columns:1fr}
+ .wrap{padding:8px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>衡澜模型 · 主线与龙头</h1>
+<small>板块强度 + 真实成分股 + 综合高分关联股</small>
+</header>
+<main class="wrap">
+<div class="stats">
+ <div class="card"><div class="muted">行业板块</div><div class="num" id="industry">—</div></div>
+ <div class="card"><div class="muted">概念板块</div><div class="num" id="concept">—</div></div>
+ <div class="card"><div class="muted">已取得成分股的板块</div><div class="num" id="mapped">—</div></div>
+ <div class="card"><div class="muted">关联综合评分股票</div><div class="num" id="linked">—</div></div>
+</div>
+<div class="card">
+ <div class="muted" id="status">正在读取板块、股票和综合评分数据…</div>
+ <div class="toolbar">
+  <input id="q" placeholder="搜索板块、股票名称或代码">
+  <select id="type"><option value="">全部板块</option><option value="industry">行业</option><option value="cn_concept">概念</option></select>
+  <select id="sort"><option value="score">板块综合强度</option><option value="change_pct">板块涨幅</option><option value="turnover">板块成交额</option></select>
+  <select id="leaderSort"><option value="total_score">关联股综合评分</option><option value="market_score">关联股行情强度</option></select>
+  <button id="refresh">刷新</button>
+ </div>
+ <div id="boards"></div>
+</div>
+<div class="card note">
+ <b>关联逻辑：</b>只通过板块真实成分股代码匹配股票，不按名称猜测。优先展示综合选股引擎中有综合评分的成分股；其余成分股仅作行情强势候选展示，不冒充综合高分股或市场公认龙头。<br>
+ <b>数据边界：</b>目前板块成分股数据只覆盖已成功获取成分代码的板块；综合评分包含可用的市场、主线、基本面、竞价和公告分项，缺失分项不按0分计。页面展示的是关联候选，不代表买入信号；真正龙头还需结合连板梯队、持续性、资金承接和公告原文确认。
+</div>
+</main>
+<script>
+let themes=[],signals=[],stocks=[],stockMap=new Map(),signalMap=new Map();
+const $=id=>document.getElementById(id);
+function n(v){const x=Number(v);return v==null||!Number.isFinite(x)?null:x}
+function fmt(v,d=1){const x=n(v);return x==null?'—':x.toFixed(d)}
+function money(v){const x=n(v);if(x==null)return'—';return x>=1e8?(x/1e8).toFixed(2)+'亿':x>=1e4?(x/1e4).toFixed(0)+'万':x.toFixed(0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function marketStrength(s){
+ const pct=n(s.price_change_ratio_pct)??0,turn=n(s.turnover)??0,hi=n(s.high_price),lo=n(s.low_price),last=n(s.last_price),op=n(s.open_price);
+ const pos=hi!=null&&lo!=null&&last!=null&&hi>lo?(last-lo)/(hi-lo)*100:50;
+ const hold=op&&last!=null?Math.max(0,Math.min(100,50+(last/op-1)*800)):50;
+ const pctScore=Math.max(0,Math.min(100,50+pct*7));
+ const turnoverScore=Math.max(0,Math.min(100,50+Math.log10(Math.max(1,turn)/1e7)*15));
+ return Math.round((pctScore*.4+turnoverScore*.2+pos*.22+hold*.18)*10)/10;
+}
+function getLeaders(board){
+ const codes=Array.isArray(board.member_codes)?board.member_codes:[];
+ const rows=[];
+ for(const code of codes){
+  const s=stockMap.get(code); if(!s)continue;
+  const sig=signalMap.get(code);
+  rows.push({code,name:s.name||sig?.name||code,snapshot:s,signal:sig,total_score:n(sig?.total_score),market_score:marketStrength(s),components:sig?.components||{},hasComposite:n(sig?.total_score)!=null});
+ }
+ const k=$('leaderSort').value;
+ rows.sort((a,b)=>{
+  const av=k==='total_score'?(a.total_score??-1):a.market_score;
+  const bv=k==='total_score'?(b.total_score??-1):b.market_score;
+  return bv-av;
+ });
+ const scored=rows.filter(x=>x.hasComposite);
+ const fallback=rows.filter(x=>!x.hasComposite);
+ // 优先给出综合评分成分股；不足5只时，再补充明确标记为行情候选的成分股。
+ return [...scored.slice(0,5),...(scored.length<5?fallback.slice(0,5-scored.length):[])];
+}
+function stockCard(x){
+ const s=x.snapshot,pct=n(s.price_change_ratio_pct);
+ const score=x.hasComposite?`综合分 ${fmt(x.total_score)}`:`行情分 ${fmt(x.market_score)}`;
+ const badge=x.hasComposite?'综合评分':'行情候选';
+ return `<div class="stock"><div class="stock-top"><div class="stock-name">${esc(x.name)}<span class="badge">${badge}</span></div><div class="stock-score">${score}</div></div><div class="stock-code">${esc(x.code)}</div><div class="stock-meta"><span class="${pct==null?'':pct>=0?'up':'down'}">涨跌 ${fmt(pct,2)}%</span><span>成交额 ${money(s.turnover)}</span><span>主线分 ${fmt(x.components.theme)}</span><span>基本面 ${fmt(x.components.fundamental)}</span></div></div>`;
+}
+function render(){
+ const q=$('q').value.trim().toLowerCase(),type=$('type').value,k=$('sort').value;
+ let list=themes.filter(b=>(!type||b.type===type)&&(!q||(String(b.name||'').toLowerCase().includes(q)||getLeaders(b).some(x=>(x.name+x.code).toLowerCase().includes(q)))));
+ list.sort((a,b)=>(n(b[k])??-1)-(n(a[k])??-1));
+ $('boards').innerHTML=list.map((b,i)=>{
+  const leaders=getLeaders(b),count=(b.member_codes||[]).length;
+  const pct=n(b.change_pct);
+  const hasScores=leaders.filter(x=>x.hasComposite).length;
+  const leaderHtml=leaders.length?leaders.map(stockCard).join(''):'<div class="empty">暂无可展示的成分股：该板块尚未取得真实成分股代码，或当前成分股不在股票快照中。</div>';
+  return `<section class="board"><div class="board-head"><div class="board-main"><div class="board-name">${i+1}. ${esc(b.name||b.thscode)}</div><div class="board-meta">${b.type==='industry'?'行业':'概念'} · 成分股 ${count||'未获取'} 只 · 综合评分关联 ${hasScores} 只</div></div><div><div class="muted">板块涨幅</div><b class="${pct==null?'':pct>=0?'up':'down'}">${fmt(pct,2)}%</b></div><div><div class="muted">上涨宽度</div><b>${b.breadth_pct==null?'未计算':fmt(b.breadth_pct,1)+'%'}</b></div><div><div class="muted">成交额</div><b>${money(b.turnover)}</b></div><div><div class="muted">板块强度</div><b class="score">${fmt(b.score)}</b></div></div><div class="leaders"><div class="leader-title">关联高分股票（优先综合评分；不足时补充行情候选）</div><div class="stock-list">${leaderHtml}</div></div></section>`;
+ }).join('')||'<div class="empty">没有符合条件的板块或股票。</div>';
+}
+async function json(path){const r=await fetch('./data/'+path+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(path+'读取失败：HTTP '+r.status);return r.json()}
+async function load(){
+ $('status').textContent='正在更新板块与股票关联…';
+ try{
+  const [td,sd,stk]=await Promise.all([json('themes.json'),json('signals.json'),json('stocks.json')]);
+  if(td.status!=='ok'||!Array.isArray(td.items))throw Error('themes.json数据格式异常');
+  if(sd.status!=='ok'||!Array.isArray(sd.items))throw Error('signals.json数据格式异常');
+  if(!Array.isArray(stk.items))throw Error('stocks.json数据格式异常');
+  themes=td.items;signals=sd.items;stocks=stk.items;
+  stockMap=new Map(stocks.filter(x=>x.thscode).map(x=>[x.thscode,x]));
+  signalMap=new Map(signals.filter(x=>x.thscode).map(x=>[x.thscode,x]));
+  const mapped=themes.filter(x=>(x.member_codes||[]).length).length;
+  const linked=new Set();
+  themes.forEach(b=>(b.member_codes||[]).forEach(code=>{if(signalMap.has(code))linked.add(code)}));
+  $('industry').textContent=td.industry_count??'—';$('concept').textContent=td.concept_count??'—';
+  $('mapped').textContent=mapped;$('linked').textContent=linked.size;
+  $('status').textContent='板块 '+new Date(td.updated_at).toLocaleString('zh-CN')+' · 综合评分 '+new Date(sd.updated_at).toLocaleString('zh-CN')+' · 已关联真实成分股';
+  render();
+ }catch(e){$('status').textContent='读取失败：'+e.message;$('boards').innerHTML='<div class="empty">请确认行情、主线和综合评分数据均已生成。</div>'}
+}
+['q','type','sort','leaderSort'].forEach(id=>$(id).addEventListener('input',render));
+$('refresh').addEventListener('click',load);
+load();setInterval(load,600000);
+</script>
+</body></html>
