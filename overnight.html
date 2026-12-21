@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071329"><title>衡澜模型｜隔夜映射</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071329;color:#eaf2ff;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:17px 15px;background:#0b1b37;border-bottom:1px solid #24436d}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}.muted,small{color:#91a9cc}.wrap{max-width:1200px;margin:auto;padding:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.card{background:#0b1b37;border:1px solid #1c3b67;border-radius:13px;padding:14px;margin-bottom:12px;min-width:0}.label{color:#91a9cc;font-size:12px}.value{font-size:22px;font-weight:800}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input,select{background:#07162d;color:#eaf2ff;border:1px solid #24436d;border-radius:8px;padding:10px;max-width:100%}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid #1b3558}th{color:#9db6d9;background:#0c1a33}.tablewrap{overflow:auto}.tag{display:inline-block;padding:2px 7px;border-radius:20px;background:#103b67;color:#80caff;margin:2px}.up{color:#ff6874}.down{color:#20d6a0}.item{padding:10px 0;border-bottom:1px solid #1b3558}.item:last-child{border:0}.warn{color:#ffbd45}.btn{display:inline-block;color:#8fd2ff;border:1px solid #2879ce;border-radius:8px;padding:7px 10px;text-decoration:none}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:9px}header{padding:14px}}
+</style></head><body>
+<header><h1>衡澜模型 · 隔夜映射</h1><div class="muted">海外快讯 → 产业线索 → A股板块与候选股（关键词关联，不代表因果或买入信号）</div></header>
+<div class="wrap">
+<div class="grid">
+<div class="card"><div class="label">海外快讯</div><div class="value" id="overseas">—</div><small>港股 / 美股栏目</small></div>
+<div class="card"><div class="label">匹配产业线索</div><div class="value" id="matched">—</div><small>按标题与摘要关键词</small></div>
+<div class="card"><div class="label">关联A股板块</div><div class="value" id="themes">—</div><small>来自当前板块快照</small></div>
+</div>
+<div class="card"><h2>隔夜重点事件</h2><div class="muted">仅整理资讯源实际返回的港股、美股快讯；不等同于海外指数涨跌或盘后行情。</div><div id="events">读取数据中…</div></div>
+<div class="card"><h2>产业链映射与A股观察方向</h2><div class="muted">按事件关键词匹配板块名称、板块成分股快照。匹配不到时明确显示未匹配，不推测个股。</div>
+<div class="toolbar"><input id="q" placeholder="搜索事件 / 板块 / 股票" style="flex:1;min-width:180px"><select id="kind"><option value="all">全部映射</option><option value="美股">美股线索</option><option value="港股">港股线索</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>来源</th><th>事件 / 关键词</th><th>关联板块</th><th>板块涨跌幅</th><th>观察股票（最多5只）</th><th>匹配说明</th></tr></thead><tbody id="map"><tr><td colspan="6">加载中…</td></tr></tbody></table></div></div>
+<div class="card"><h2>数据边界</h2><div class="muted" id="limits">加载中…</div></div>
+<div class="muted">数据来源：仓库内 data/news.json、data/themes.json、data/stocks.json。定时任务更新存在延迟；关键词映射只用于研究线索，需人工核对公司业务与原始新闻。</div>
+</div>
+<script>
+const $=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rules=[
+{label:'AI算力 / 数据中心',keys:['AI','人工智能','算力','数据中心','云计算','服务器','GPU','英伟达','NVIDIA','微软','META','亚马逊','谷歌','Alphabet','OpenAI'],theme:['算力','数据中心','云计算','服务器','MLOps','光模块','CPO','液冷','通信设备','IDC']},
+{label:'半导体 / 存储',keys:['半导体','芯片','存储','HBM','DRAM','NAND','晶圆','英特尔','Intel','AMD','美光','Micron','台积电','TSMC','三星'],theme:['半导体','存储','芯片','封测','先进封装','晶圆','设备','材料']},
+{label:'消费电子 / 苹果链',keys:['苹果','Apple','iPhone','手机','消费电子','折叠屏','可穿戴'],theme:['消费电子','苹果概念','手机产业链','PCB','连接器','精密制造']},
+{label:'新能源 / 电动车',keys:['电动车','新能源汽车','特斯拉','Tesla','电池','储能','光伏','风电','充电'],theme:['新能源汽车','锂电池','储能','光伏','风电','充电桩']},
+{label:'机器人 / 自动化',keys:['机器人','人形机器人','自动化','工业机器人','特斯拉机器人'],theme:['机器人','工业自动化','减速器','伺服系统','机器视觉']},
+{label:'医药 / 生物科技',keys:['医药','制药','生物科技','创新药','临床','FDA','医疗器械'],theme:['创新药','生物医药','医疗器械','化学制药']},
+{label:'互联网 / 平台经济',keys:['互联网','电商','广告','社交平台','腾讯','阿里巴巴','京东','拼多多','美团'],theme:['互联网','电商','传媒','数字经济','软件服务']}
+];
+let rows=[];
+function matchRule(text){return rules.filter(r=>r.keys.some(k=>text.toLowerCase().includes(k.toLowerCase())));}
+async function load(){try{
+const [nr,tr,sr]=await Promise.all(['news','themes','stocks'].map(x=>fetch('./data/'+x+'.json?t='+Date.now(),{cache:'no-store'})));
+if(!nr.ok||!tr.ok)throw Error('资讯或板块数据暂不可用');
+const nd=await nr.json(),td=await tr.json(),sd=sr.ok?await sr.json():{};
+const news=nd.items||[],themeItems=td.items||[],stocks=sd.items||[];
+const overseas=news.filter(x=>(x.tags||[]).some(t=>['港股','美股'].includes(t.name)));
+$('overseas').textContent=overseas.length;$('matched').textContent=overseas.filter(x=>matchRule((x.title||'')+' '+(x.summary||'')).length).length;
+rows=overseas.map(n=>{const txt=(n.title||'')+' '+(n.summary||''),rr=matchRule(txt);let matchedThemes=[];
+rr.forEach(rule=>themeItems.forEach(t=>{if(rule.theme.some(k=>(t.name||'').toLowerCase().includes(k.toLowerCase())))matchedThemes.push({theme:t,rule:rule.label});}));
+const uniq=[...new Map(matchedThemes.map(x=>[x.theme.thscode,x])).values()].slice(0,8);
+return {source:(n.tags||[]).map(t=>t.name).filter(x=>['港股','美股'].includes(x)).join('/'),news:n,themes:uniq,rules:rr.map(x=>x.label)};});
+$('themes').textContent=new Set(rows.flatMap(x=>x.themes.map(t=>t.theme.thscode))).size;
+$('events').innerHTML=overseas.slice(0,30).map(n=>`<div class="item"><b>${safe(n.title)}</b><div class="muted">${safe((n.tags||[]).map(t=>t.name).join(' / '))} · ${n.create_time_ms?new Date(n.create_time_ms).toLocaleString('zh-CN'):'时间未知'}</div><div>${safe(n.summary||'')}</div>${n.encoded_url?`<small><a class="btn" href="${safe(n.encoded_url)}" target="_blank" rel="noopener">查看原文</a></small>`:''}</div>`).join('')||'暂无海外栏目快讯';
+render();
+$('limits').innerHTML=`<p>资讯更新时间：${safe(nd.updated_at||'未知')}；板块更新时间：${safe(td.updated_at||'未知')}；全市场快照更新时间：${safe(sd.updated_at||'未知')}。</p><p>海外栏目仅含当前资讯接口返回的港股、美股快讯，不包含海外指数、期货、个股行情全量数据。板块关联依赖关键词，不能证明业务映射关系；观察股票仅从板块当前快照中选取涨幅靠前样本。</p>`;
+}catch(e){$('events').textContent='加载失败：'+e.message;$('map').innerHTML='<tr><td colspan="6">请检查 data/news.json、data/themes.json 是否存在。</td></tr>';}}
+function render(){const q=$('q').value.trim().toLowerCase(),kind=$('kind').value;const filtered=rows.filter(r=>(kind==='all'||r.source.includes(kind))&&(!q||[r.news.title,r.news.summary,r.source,...r.themes.map(x=>x.theme.name),...r.rules].join(' ').toLowerCase().includes(q)));
+$('map').innerHTML=filtered.map(r=>{const themeText=r.themes.map(x=>{const t=x.theme;const members=(t.constituents||t.members||[]);return `<div><b>${safe(t.name)}</b> <span class="${Number(t.change_pct)>=0?'up':'down'}">${Number(t.change_pct)>=0?'+':''}${Number(t.change_pct||0).toFixed(2)}%</span></div>`}).join('')||'<span class="muted">未匹配到板块</span>';
+const memberCodes=r.themes.flatMap(x=>(x.theme.constituents||x.theme.members||[]).map(m=>typeof m==='string'?m:m.thscode)).filter(Boolean);
+const picks=memberCodes.map(c=>stocks.find(s=>s.thscode===c)).filter(Boolean).sort((a,b)=>Number(b.price_change_ratio_pct||b.change_pct||0)-Number(a.price_change_ratio_pct||a.change_pct||0)).slice(0,5);
+return `<tr><td>${safe(r.source)}</td><td style="min-width:190px;white-space:normal">${safe(r.news.title)}</td><td style="white-space:normal">${themeText}</td><td>${r.themes.map(x=>Number(x.theme.change_pct||0).toFixed(2)+'%').join(' / ')||'—'}</td><td style="white-space:normal">${picks.map(s=>`<div>${safe(s.name||s.thscode)} <small>${safe(s.thscode)}</small></div>`).join('')||'—'}</td><td style="white-space:normal">${safe(r.rules.join('、')||'未命中产业关键词')}</td></tr>`}).join('')||'<tr><td colspan="6">没有匹配结果</td></tr>';}
+$('q').addEventListener('input',render);$('kind').addEventListener('change',render);load();setInterval(load,600000);
+</script></body></html>
