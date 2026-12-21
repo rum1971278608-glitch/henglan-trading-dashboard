@@ -9,28 +9,23 @@ header{position:sticky;top:0;z-index:10;background:#081832;border-bottom:1px sol
 .brand{font-size:19px;font-weight:800;white-space:nowrap}.brand small{display:block;color:#91a9cc;font-size:10px;font-weight:400;letter-spacing:1px}
 nav{display:flex;gap:7px;flex-wrap:wrap}nav button{border:1px solid #294a78;border-radius:9px;background:#0b1b37;color:#bcd8ff;padding:9px 13px;font-size:13px}
 nav button.active,nav button:hover{background:#1858b7;color:#fff;border-color:#3988e8}
-main{height:calc(100vh - 78px);min-height:500px}iframe{width:100%;height:100%;border:0;background:#071329}
-.hint{color:#91a9cc;font-size:11px;margin-left:auto}
+main{height:calc(100vh - 78px);min-height:500px}iframe{width:100%;height:100%;border:0;background:#071329}.hint{color:#91a9cc;font-size:11px;margin-left:auto}
 @media(max-width:700px){header{padding:9px 10px;gap:8px}.brand{font-size:16px}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}nav button{padding:9px 4px;font-size:12px}.hint{display:none}main{height:calc(100dvh - 112px);min-height:420px}}
-</style></head>
-<body>
-<header>
- <div class="brand">≈ 衡澜模型<small>AI TRADING WORKBENCH</small></div>
- <nav id="nav">
-  <button class="active" data-page="index.html">市场总览</button>
-  <button data-page="research.html">短线选股</button>
-  <button data-page="themes.html">主线龙头</button>
-  <button data-page="news.html">隔夜资讯</button>
-  <button data-page="overnight.html">隔夜映射</button>
- </nav>
- <div class="hint">统一入口｜手机端适配｜数据以各模块更新时间为准</div>
-</header>
+</style></head><body>
+<header><div class="brand">≈ 衡澜模型<small>AI TRADING WORKBENCH</small></div>
+<nav id="nav">
+<button class="active" data-page="index.html">市场总览</button>
+<button data-page="signals.html">综合选股</button>
+<button data-page="research.html">短线研究</button>
+<button data-page="themes.html">主线龙头</button>
+<button data-page="news.html">隔夜资讯</button>
+<button data-page="overnight.html">隔夜映射</button>
+</nav><div class="hint">统一入口｜手机端适配｜数据以各模块更新时间为准</div></header>
 <main><iframe id="view" src="./index.html" title="衡澜模型工作区"></iframe></main>
 <script>
 const frame=document.getElementById('view');
 document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===btn));
- frame.src='./'+btn.dataset.page;
+document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===btn));
+frame.src='./'+btn.dataset.page;
 }));
-</script>
-</body></html>
+</script></body></html>
