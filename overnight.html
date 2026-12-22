@@ -1,58 +1,29 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071329"><title>衡澜模型｜隔夜映射</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071329"><title>衡澜模型｜隔夜事件映射</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071329;color:#eaf2ff;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}header{padding:17px 15px;background:#0b1b37;border-bottom:1px solid #24436d}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}.muted,small{color:#91a9cc}.wrap{max-width:1250px;margin:auto;padding:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{background:#0b1b37;border:1px solid #1c3b67;border-radius:13px;padding:14px;margin-bottom:12px;min-width:0}.label{color:#91a9cc;font-size:12px}.value{font-size:22px;font-weight:800}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input,select{background:#07162d;color:#eaf2ff;border:1px solid #24436d;border-radius:8px;padding:10px;max-width:100%}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid #1b3558}th{color:#9db6d9;background:#0c1a33}.tablewrap{overflow:auto}.tag{display:inline-block;padding:2px 7px;border-radius:20px;background:#103b67;color:#80caff;margin:2px}.up{color:#ff6874}.down{color:#20d6a0}.item{padding:10px 0;border-bottom:1px solid #1b3558}.item:last-child{border:0}.warn{color:#ffbd45}.good{color:#12c98b}.bad{color:#ff6874}.btn{display:inline-block;color:#8fd2ff;border:1px solid #2879ce;border-radius:8px;padding:7px 10px;text-decoration:none}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:9px}header{padding:14px}}
+*{box-sizing:border-box}body{margin:0;background:#071329;color:#eaf2ff;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}header{padding:16px;background:#0b1b37;border-bottom:1px solid #24436d}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 10px}.muted,small{color:#91a9cc}.wrap{max-width:1450px;margin:auto;padding:12px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.card{background:#0b1b37;border:1px solid #1c3b67;border-radius:12px;padding:13px;margin-bottom:11px;min-width:0}.value{font-size:22px;font-weight:800}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}input,select{background:#07162d;color:#eaf2ff;border:1px solid #294a78;border-radius:8px;padding:10px}input{flex:1;min-width:180px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid #1b3558;vertical-align:top}th{color:#9db6d9;background:#0c1a33;position:sticky;top:0}.scroll{overflow:auto;max-height:70vh}.tag{display:inline-block;background:#123d69;color:#8bd2ff;border-radius:12px;padding:2px 7px;margin:2px}.positive{color:#ff6874}.negative{color:#20d6a0}.neutral{color:#ffbd45}.stock{padding:5px 0;border-bottom:1px solid #1b3558}.link{color:#79caff;text-decoration:none}.notice{border-left:3px solid #3579c7;padding:8px 10px;background:#0a1b35;margin:6px 0}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:8px}header{padding:13px}}
 </style></head><body>
-<header><h1>衡澜模型 · 隔夜映射</h1><div class="muted">海外事件方向判断｜产业链关联｜A股板块强度｜候选股观察排序</div></header>
+<header><h1>衡澜模型 · 隔夜事件映射</h1><div class="muted">事件 → 产业链 → A股板块 → 真实成分股候选；规则辅助识别，需核验原文</div></header>
 <div class="wrap">
 <div class="grid">
-<div class="card"><div class="label">海外快讯</div><div class="value" id="overseas">—</div><small>港股 / 美股栏目</small></div>
-<div class="card"><div class="label">偏正面事件</div><div class="value good" id="positive">—</div><small>规则识别，不代表确定利好</small></div>
-<div class="card"><div class="label">偏负面事件</div><div class="value bad" id="negative">—</div><small>规则识别，不代表确定利空</small></div>
-<div class="card"><div class="label">关联A股板块</div><div class="value" id="themes">—</div><small>当前板块快照匹配</small></div>
+<div class="card"><div class="muted">结构化事件</div><div class="value" id="events">—</div></div>
+<div class="card"><div class="muted">偏正面</div><div class="value positive" id="pos">—</div></div>
+<div class="card"><div class="muted">偏负面</div><div class="value negative" id="neg">—</div></div>
+<div class="card"><div class="muted">关联板块</div><div class="value" id="themes">—</div></div>
+<div class="card"><div class="muted">关联股票候选</div><div class="value" id="stocks">—</div></div>
 </div>
-<div class="card"><h2>隔夜事件优先级</h2><div class="muted">综合事件方向词、产业关键词命中和相关A股板块当日强度排序。评分是研究提示，不是预测收益。</div><div id="events">读取数据中…</div></div>
-<div class="card"><h2>产业链映射与A股候选观察</h2>
-<div class="muted">板块匹配来自关键词；候选股来自研究评分榜，因当前板块数据未包含成分股列表，不将候选股伪装成该板块成分股。</div>
-<div class="toolbar"><input id="q" placeholder="搜索事件 / 产业 / 板块 / 股票" style="flex:1;min-width:180px"><select id="kind"><option value="all">全部方向</option><option value="偏正面">偏正面</option><option value="偏负面">偏负面</option><option value="中性/待确认">中性/待确认</option></select></div>
-<div class="tablewrap"><table><thead><tr><th>来源</th><th>方向</th><th>事件与产业</th><th>关联板块</th><th>板块强度</th><th>A股候选观察（研究榜前3）</th><th>优先级</th></tr></thead><tbody id="map"><tr><td colspan="7">加载中…</td></tr></tbody></table></div></div>
-<div class="card"><h2>数据状态与使用边界</h2><div class="muted" id="limits">加载中…</div></div>
-<div class="muted">来源：data/news.json、data/themes.json、data/research.json。海外资讯栏目不是海外市场行情数据；事件方向为规则识别，须核验原文。板块涨幅是A股当前快照，不是事件发生后的因果反应。</div>
+<div class="card"><h2>事件与产业链映射</h2><div class="muted" id="status">读取中…</div>
+<div class="toolbar"><input id="q" placeholder="搜索事件、产业、板块或股票"><select id="direction"><option value="all">全部方向</option><option value="positive">偏正面</option><option value="negative">偏负面</option><option value="neutral">中性/待确认</option></select><select id="industry"><option value="all">全部产业</option></select><select id="min"><option value="0">全部强度</option><option value="40">强度≥40</option><option value="60">强度≥60</option><option value="80">强度≥80</option></select></div>
+<div class="scroll"><table><thead><tr><th>来源/时间</th><th>方向/强度</th><th>事件摘要</th><th>产业链</th><th>关联A股板块</th><th>成分股观察</th><th>影响周期</th></tr></thead><tbody id="rows"><tr><td colspan="7">加载中…</td></tr></tbody></table></div></div>
+<div class="card"><h2>数据边界</h2><div class="muted" id="limits">—</div></div>
 </div>
 <script>
-const $=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=v=>Number.isFinite(Number(v))?Number(v).toFixed(2)+'%':'—';
-const rules=[
-{label:'AI算力/数据中心',keys:['AI','人工智能','算力','数据中心','云计算','服务器','GPU','英伟达','NVIDIA','微软','META','亚马逊','谷歌','Alphabet','OpenAI'],themes:['算力','数据中心','云计算','服务器','MLOps','光模块','CPO','液冷','通信设备','IDC']},
-{label:'半导体/存储',keys:['半导体','芯片','存储','HBM','DRAM','NAND','晶圆','英特尔','Intel','AMD','美光','Micron','台积电','TSMC','三星'],themes:['半导体','存储','芯片','封测','先进封装','晶圆','设备','材料']},
-{label:'消费电子',keys:['苹果','Apple','iPhone','手机','消费电子','折叠屏','可穿戴'],themes:['消费电子','苹果概念','手机产业链','PCB','连接器','精密制造']},
-{label:'新能源',keys:['电动车','新能源汽车','特斯拉','Tesla','电池','储能','光伏','风电','充电'],themes:['新能源汽车','锂电池','储能','光伏','风电','充电桩']},
-{label:'机器人/自动化',keys:['机器人','人形机器人','自动化','工业机器人'],themes:['机器人','工业自动化','减速器','伺服系统','机器视觉']},
-{label:'医药/生物科技',keys:['医药','制药','生物科技','创新药','临床','FDA','医疗器械'],themes:['创新药','生物医药','医疗器械','化学制药']},
-{label:'互联网/平台经济',keys:['互联网','电商','广告','社交平台','腾讯','阿里巴巴','京东','拼多多','美团'],themes:['互联网','电商','传媒','数字经济','软件服务']}
-];
-const posWords=['增长','上调','超预期','盈利','获批','突破','创新高','扩产','投资','合作','订单','回购','涨价','需求强劲','beat','upgrade','record','approval','growth','profit','surge','partnership'];
-const negWords=['下调','不及预期','亏损','裁员','调查','处罚','制裁','诉讼','减产','停产','延期','暴跌','下跌','风险','违约','miss','downgrade','loss','probe','lawsuit','cut','weak'];
-let rows=[];
-function countHits(t,arr){return arr.reduce((n,w)=>n+(t.toLowerCase().includes(w.toLowerCase())?1:0),0)}
-function direction(t){let p=countHits(t,posWords),n=countHits(t,negWords);if(p>n)return {label:'偏正面',p,n};if(n>p)return {label:'偏负面',p,n};return {label:'中性/待确认',p,n};}
-function ruleHits(t){return rules.filter(r=>r.keys.some(k=>t.toLowerCase().includes(k.toLowerCase())));}
-async function load(){try{
-const [nr,tr,rr]=await Promise.all(['news','themes','research'].map(x=>fetch('./data/'+x+'.json?t='+Date.now(),{cache:'no-store'})));
-if(!nr.ok||!tr.ok||!rr.ok)throw Error('资讯、板块或研究数据暂不可用');
-const nd=await nr.json(),td=await tr.json(),rd=await rr.json(),news=nd.items||[],themes=td.items||[],candidates=rd.candidates||[];
-const overseas=news.filter(x=>(x.tags||[]).some(t=>['港股','美股'].includes(t.name)));
-rows=overseas.map(n=>{const text=(n.title||'')+' '+(n.summary||''),dir=direction(text),rh=ruleHits(text);let matched=[];for(const rule of rh)for(const theme of themes)if(rule.themes.some(k=>(theme.name||'').toLowerCase().includes(k.toLowerCase())))matched.push(theme);matched=[...new Map(matched.map(x=>[x.thscode,x])).values()].slice(0,6);
-const strength=matched.length?matched.reduce((s,x)=>s+Number(x.score??50),0)/matched.length:0;
-const priority=Math.min(100,Math.round((dir.label==='中性/待确认'?25:55)+Math.min(20,rh.length*8)+Math.min(25,strength*.25)));
-return {news:n,source:(n.tags||[]).map(t=>t.name).filter(x=>['港股','美股'].includes(x)).join('/'),dir,rh,matched,strength,priority};});
-$('overseas').textContent=rows.length;$('positive').textContent=rows.filter(x=>x.dir.label==='偏正面').length;$('negative').textContent=rows.filter(x=>x.dir.label==='偏负面').length;$('themes').textContent=new Set(rows.flatMap(x=>x.matched.map(t=>t.thscode))).size;
-rows.sort((a,b)=>b.priority-a.priority);render(candidates);
-$('events').innerHTML=rows.slice(0,12).map(x=>`<div class="item"><b>${safe(x.news.title)}</b> <span class="tag">${safe(x.dir.label)}</span><div class="muted">${safe(x.source)} · 研究优先级 ${x.priority}/100 · ${safe(x.rh.map(y=>y.label).join('、')||'未识别产业线索')}</div><div>${safe(x.news.summary||'')}</div>${x.news.encoded_url?`<a class="btn" href="${safe(x.news.encoded_url)}" target="_blank" rel="noopener">查看原文</a>`:''}</div>`).join('')||'暂无海外栏目快讯';
-$('limits').innerHTML=`资讯更新时间：${safe(nd.updated_at||'未知')}；板块更新时间：${safe(td.updated_at||'未知')}；研究榜更新时间：${safe(rd.updated_at||'未知')}。<br>方向标签由标题和摘要中的词语自动识别，可能误判反讽、否定或上下文；板块按名称关键词关联。当前 themes.json 没有成分股清单，因此右侧只展示全市场研究候选榜前3名作为市场观察，不代表其属于关联板块。`;
-window._candidates=candidates;render(candidates);
-}catch(e){$('events').textContent='加载失败：'+e.message;$('map').innerHTML='<tr><td colspan="7">请确认 data/news.json、data/themes.json、data/research.json 存在。</td></tr>';}}
-function render(candidates=window._candidates||[]){const q=$('q').value.trim().toLowerCase(),kind=$('kind').value,filtered=rows.filter(x=>(kind==='all'||x.dir.label===kind)&&(!q||[x.news.title,x.news.summary,x.source,x.dir.label,...x.rh.map(r=>r.label),...x.matched.map(t=>t.name)].join(' ').toLowerCase().includes(q)));
-$('map').innerHTML=filtered.map(x=>{const theme=x.matched.map(t=>`<div>${safe(t.name)}</div>`).join('')||'未匹配';const changes=x.matched.map(t=>`<div class="${Number(t.change_pct)>=0?'up':'down'}">${fmt(t.change_pct)}</div>`).join('')||'—';const picks=candidates.slice(0,3).map(c=>`<div>${safe(c.auction?.name||c.snapshot?.name||c.thscode)} <small>${safe(c.thscode)} · ${Number(c.total_score||0).toFixed(1)}分</small></div>`).join('')||'暂无候选';return `<tr><td>${safe(x.source)}</td><td class="${x.dir.label==='偏正面'?'good':x.dir.label==='偏负面'?'bad':'warn'}">${safe(x.dir.label)}</td><td style="white-space:normal;min-width:180px">${safe(x.news.title)}<div class="muted">${safe(x.rh.map(r=>r.label).join('、')||'未识别产业')}</div></td><td style="white-space:normal">${theme}</td><td>${changes}</td><td style="white-space:normal">${picks}</td><td><b>${x.priority}</b>/100</td></tr>`}).join('')||'<tr><td colspan="7">没有匹配结果</td></tr>';}
-$('q').addEventListener('input',()=>render());$('kind').addEventListener('change',()=>render());load();setInterval(load,600000);
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=v=>v==null?'—':Number(v).toFixed(2)+'%';let data={};
+function render(){const q=$('q').value.trim().toLowerCase(),dir=$('direction').value,ind=$('industry').value,min=Number($('min').value);
+const list=(data.items||[]).filter(e=>(dir==='all'||e.direction===dir)&&Number(e.strength)>=min&&(ind==='all'||(e.industries||[]).some(x=>x.id===ind))&&(!q||[e.title,e.summary,e.source,...(e.industries||[]).map(x=>x.name),...(e.themes||[]).map(x=>x.name),...(e.stocks||[]).map(x=>x.name)].join(' ').toLowerCase().includes(q)));
+$('rows').innerHTML=list.map(e=>{const themes=(e.themes||[]).slice(0,5).map(t=>`<div>${esc(t.name)} <small>${fmt(t.change_pct)} · 强度 ${t.score==null?'—':Number(t.score).toFixed(1)}</small></div>`).join('')||'未匹配板块';const stocks=(e.stocks||[]).slice(0,6).map(s=>`<div class="stock"><b>${esc(s.name||s.thscode)}</b> <small>${esc(s.thscode)} · ${fmt(s.change_pct)}</small></div>`).join('')||'暂无已缓存成分股';const d=e.direction==='positive'?'positive':e.direction==='negative'?'negative':'neutral';return `<tr><td>${esc(e.source)}<div class="muted">${e.published_at?new Date(Number(e.published_at)).toLocaleString('zh-CN'):'时间未知'}</div>${e.source_url?`<a class="link" href="${esc(e.source_url)}" target="_blank" rel="noopener">原文</a>`:''}</td><td class="${d}"><b>${e.direction==='positive'?'偏正面':e.direction==='negative'?'偏负面':'中性/待确认'}</b><div>强度 ${e.strength}/100</div></td><td style="min-width:220px;white-space:normal"><b>${esc(e.title)}</b><div class="muted">${esc(e.summary)}</div></td><td>${(e.industries||[]).map(x=>`<span class="tag">${esc(x.name)}</span>`).join('')}</td><td>${themes}</td><td style="min-width:190px">${stocks}<small>${esc(e.evidence_level||'')}</small></td><td>${esc(e.impact_period)}</td></tr>`}).join('')||'<tr><td colspan="7">没有符合条件的事件</td></tr>'}
+async function load(){try{const r=await fetch('./data/overnight.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();const c=data.coverage||{};$('events').textContent=data.mapped_event_count??0;$('pos').textContent=c.positive??0;$('neg').textContent=c.negative??0;$('themes').textContent=new Set((data.items||[]).flatMap(x=>(x.themes||[]).map(t=>t.thscode))).size;$('stocks').textContent=new Set((data.items||[]).flatMap(x=>(x.stocks||[]).map(s=>s.thscode))).size;$('status').textContent=`资讯 ${data.input_news_count??0} 条 · 去重 ${data.deduplicated_count??0} 条 · 更新时间 ${data.updated_at||'未知'}`;
+const inds=new Map();(data.items||[]).forEach(e=>(e.industries||[]).forEach(x=>inds.set(x.id,x.name)));$('industry').innerHTML='<option value="all">全部产业</option>'+[...inds].map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
+$('limits').innerHTML=(data.limitations||[]).map(x=>`<div class="notice">${esc(x)}</div>`).join('');render()}catch(e){$('status').textContent='数据读取失败：'+e.message;$('rows').innerHTML='<tr><td colspan="7">请先运行隔夜事件映射任务。</td></tr>'}}
+['q','direction','industry','min'].forEach(id=>$(id).addEventListener('input',render));load();setInterval(load,600000);
 </script></body></html>
