@@ -38,10 +38,13 @@ jobs:
           HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
         run: python refresh_theme_data.py
 
-      - name: Fetch A-share, notice, HK and US flash news
+      - name: Fetch news
         env:
           HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
         run: python refresh_news_data.py
+
+      - name: Build overnight event mapping
+        run: python refresh_overnight_data.py
 
       - name: Build unified stock signals
         run: python refresh_signal_data.py
@@ -49,5 +52,5 @@ jobs:
       - name: Commit updated data and pages
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "chore: refresh Henglan market and unified signals"
+          commit_message: "chore: refresh Henglan market data"
           file_pattern: "data/*.json index.html themes.html news.html research.html overnight.html signals.html henglan-workbench.html"
