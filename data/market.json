@@ -1,71 +1,71 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-24T02:05:25+00:00",
+  "updated_at": "2026-12-24T02:54:50+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
       "ticker": "1A0001",
-      "volume": 12820143200,
-      "turnover": 170631600000,
-      "last_price": 3572.31,
-      "price_change": -6.32,
-      "price_change_ratio_pct": -0.176604,
+      "volume": 20841584000,
+      "turnover": 292658930000,
+      "last_price": 3584.83,
+      "price_change": 6.2,
+      "price_change_ratio_pct": 0.173251,
       "open_price": 3578.35,
-      "high_price": 3579.78,
-      "low_price": 3570.2,
+      "high_price": 3586.27,
+      "low_price": 3568.09,
       "prev_price": 3578.63
     },
     "399001.SZ": {
       "thscode": "399001.SZ",
       "ticker": "399001",
-      "volume": 16952040000,
-      "turnover": 226418250000,
-      "last_price": 10459.9352,
-      "price_change": 22.65,
-      "price_change_ratio_pct": 0.21701,
+      "volume": 27018528000,
+      "turnover": 372622250000,
+      "last_price": 10542.2388,
+      "price_change": 104.9536,
+      "price_change_ratio_pct": 1.005564,
       "open_price": 10480.316,
-      "high_price": 10494.3457,
-      "low_price": 10446.9094,
+      "high_price": 10556.8846,
+      "low_price": 10442.4286,
       "prev_price": 10437.2852
     },
     "399006.SZ": {
       "thscode": "399006.SZ",
       "ticker": "399006",
-      "volume": 4605077500,
-      "turnover": 96407862000,
-      "last_price": 2231.9768,
-      "price_change": 4.6509,
-      "price_change_ratio_pct": 0.208811,
+      "volume": 7813277700,
+      "turnover": 166152980000,
+      "last_price": 2254.0764,
+      "price_change": 26.7505,
+      "price_change_ratio_pct": 1.201014,
       "open_price": 2238.5297,
-      "high_price": 2245.4584,
+      "high_price": 2259.6408,
       "low_price": 2227.1352,
       "prev_price": 2227.3259
     }
   },
   "market": {
-    "turnover_sh": 170631600000,
-    "turnover_sz": 226418250000,
-    "turnover_total": 397049850000.0,
+    "turnover_sh": 292658930000,
+    "turnover_sz": 372622250000,
+    "turnover_total": 665281180000.0,
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798077925481,
+    "timestamp": 1798080890216,
     "trade_date": "2026-12-24",
-    "seal_rate": 0.7674418604651163,
-    "open_stock_count": 10,
-    "limit_up_stock_count": 33,
-    "touched_limit_up_stock_count": 43,
+    "seal_rate": 0.8,
+    "open_stock_count": 13,
+    "limit_up_stock_count": 52,
+    "touched_limit_up_stock_count": 65,
     "page_boards": [
       {
         "board_level": "one",
-        "stock_count": 24,
+        "stock_count": 45,
         "promotion_rate": null
       },
       {
         "board_level": "two",
-        "stock_count": 7,
-        "promotion_rate": 0.26
+        "stock_count": 6,
+        "promotion_rate": 0.22
       },
       {
         "board_level": "three",
@@ -94,7 +94,7 @@
       },
       {
         "board_num": 2,
-        "stock_count": 7
+        "stock_count": 6
       }
     ]
   },
@@ -107,7 +107,7 @@
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "e011dceecb27407782ea04bbb61448cb",
-    "limit_up": "5f14d2b43c424dd8bca4367e2cb4c159"
+    "indices": "b1ce93e2b4c84d29aa4a6e1055cb89c5",
+    "limit_up": "5799776f75d4421c9c6e20d601cda305"
   }
 }
