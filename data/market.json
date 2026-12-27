@@ -1,7 +1,7 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-27T15:59:00+00:00",
+  "updated_at": "2026-12-27T16:32:01+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
@@ -50,53 +50,40 @@
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798387140636,
-    "trade_date": "2026-12-25",
-    "seal_rate": 0.6153846153846154,
-    "open_stock_count": 15,
-    "limit_up_stock_count": 24,
-    "touched_limit_up_stock_count": 39,
+    "timestamp": 1798389121477,
+    "trade_date": "2026-12-28",
+    "seal_rate": null,
+    "open_stock_count": 0,
+    "limit_up_stock_count": 0,
+    "touched_limit_up_stock_count": 0,
     "page_boards": [
       {
         "board_level": "one",
-        "stock_count": 17,
+        "stock_count": 0,
         "promotion_rate": null
       },
       {
         "board_level": "two",
-        "stock_count": 4,
-        "promotion_rate": 0.07
+        "stock_count": 0,
+        "promotion_rate": null
       },
       {
         "board_level": "three",
-        "stock_count": 2,
-        "promotion_rate": 0.29
+        "stock_count": 0,
+        "promotion_rate": null
       },
       {
         "board_level": "four",
-        "stock_count": 1,
-        "promotion_rate": 1.0
+        "stock_count": 0,
+        "promotion_rate": null
       },
       {
         "board_level": "five_plus",
         "stock_count": 0,
-        "promotion_rate": 0.0
+        "promotion_rate": null
       }
     ],
-    "exact_boards": [
-      {
-        "board_num": 4,
-        "stock_count": 1
-      },
-      {
-        "board_num": 3,
-        "stock_count": 2
-      },
-      {
-        "board_num": 2,
-        "stock_count": 4
-      }
-    ]
+    "exact_boards": []
   },
   "sentiment_error": null,
   "universe": {
@@ -107,7 +94,7 @@
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "e726dffb5d7f436ea837ba1518eafa9d",
-    "limit_up": "cf0a125e89ae4dbd843a23fa0763398c"
+    "indices": "3ee6a42b26804c8884d3daa0ad614a66",
+    "limit_up": "6048295c15c741b38477284357b04947"
   }
 }
