@@ -1,7 +1,7 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-28T15:24:57+00:00",
+  "updated_at": "2026-12-28T16:17:51+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
@@ -50,49 +50,40 @@
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798471497828,
-    "trade_date": "2026-12-28",
-    "seal_rate": 0.7333333333333333,
-    "open_stock_count": 16,
-    "limit_up_stock_count": 44,
-    "touched_limit_up_stock_count": 60,
+    "timestamp": 1798474671764,
+    "trade_date": "2026-12-29",
+    "seal_rate": null,
+    "open_stock_count": 0,
+    "limit_up_stock_count": 0,
+    "touched_limit_up_stock_count": 0,
     "page_boards": [
       {
         "board_level": "one",
-        "stock_count": 38,
+        "stock_count": 0,
         "promotion_rate": null
       },
       {
         "board_level": "two",
-        "stock_count": 5,
-        "promotion_rate": 0.29
+        "stock_count": 0,
+        "promotion_rate": null
       },
       {
         "board_level": "three",
-        "stock_count": 1,
-        "promotion_rate": 0.25
+        "stock_count": 0,
+        "promotion_rate": null
       },
       {
         "board_level": "four",
         "stock_count": 0,
-        "promotion_rate": 0.0
+        "promotion_rate": null
       },
       {
         "board_level": "five_plus",
         "stock_count": 0,
-        "promotion_rate": 0.0
+        "promotion_rate": null
       }
     ],
-    "exact_boards": [
-      {
-        "board_num": 3,
-        "stock_count": 1
-      },
-      {
-        "board_num": 2,
-        "stock_count": 5
-      }
-    ]
+    "exact_boards": []
   },
   "sentiment_error": null,
   "universe": {
@@ -103,7 +94,7 @@
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "d5502b1656634f11b1eb7c7a6db843b5",
-    "limit_up": "5a51fa14780f4911bbf2d409276f11c9"
+    "indices": "3842e4523cf54a7194841974cada8ca0",
+    "limit_up": "aae0a94265c249d9940846d030bc1301"
   }
 }
