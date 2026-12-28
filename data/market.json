@@ -1,100 +1,109 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-28T00:11:26+00:00",
+  "updated_at": "2026-12-28T03:17:09+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
       "ticker": "1A0001",
-      "volume": 38626199000,
-      "turnover": 556386300000,
-      "last_price": 3557.74,
-      "price_change": -25.98,
-      "price_change_ratio_pct": -0.724945,
-      "open_price": 3577.83,
-      "high_price": 3600.39,
-      "low_price": 3555.59,
-      "prev_price": 3583.72
+      "volume": 23630616000,
+      "turnover": 331724860000,
+      "last_price": 3555.86,
+      "price_change": -1.88,
+      "price_change_ratio_pct": -0.052843,
+      "open_price": 3548.47,
+      "high_price": 3562.59,
+      "low_price": 3548.35,
+      "prev_price": 3557.74
     },
     "399001.SZ": {
       "thscode": "399001.SZ",
       "ticker": "399001",
-      "volume": 51667766000,
-      "turnover": 670110910000,
-      "last_price": 10310.0532,
-      "price_change": -168.0037,
-      "price_change_ratio_pct": -1.603386,
-      "open_price": 10447.4054,
-      "high_price": 10519.8906,
-      "low_price": 10310.0532,
-      "prev_price": 10478.0569
+      "volume": 29421489000,
+      "turnover": 402427870000,
+      "last_price": 10299.16,
+      "price_change": -10.8932,
+      "price_change_ratio_pct": -0.105656,
+      "open_price": 10262.5625,
+      "high_price": 10343.6054,
+      "low_price": 10225.5964,
+      "prev_price": 10310.0532
     },
     "399006.SZ": {
       "thscode": "399006.SZ",
       "ticker": "399006",
-      "volume": 15539627000,
-      "turnover": 307385210000,
-      "last_price": 2189.3339,
-      "price_change": -48.7094,
-      "price_change_ratio_pct": -2.176428,
-      "open_price": 2226.0166,
-      "high_price": 2250.1391,
-      "low_price": 2189.3339,
-      "prev_price": 2238.0433
+      "volume": 8550728800,
+      "turnover": 181992270000,
+      "last_price": 2200.5062,
+      "price_change": 11.1723,
+      "price_change_ratio_pct": 0.510306,
+      "open_price": 2177.1741,
+      "high_price": 2212.0613,
+      "low_price": 2169.2343,
+      "prev_price": 2189.3339
     }
   },
   "market": {
-    "turnover_sh": 556386300000,
-    "turnover_sz": 670110910000,
-    "turnover_total": 1226497210000.0,
+    "turnover_sh": 331724860000,
+    "turnover_sz": 402427870000,
+    "turnover_total": 734152730000.0,
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798416686690,
+    "timestamp": 1798427829285,
     "trade_date": "2026-12-28",
-    "seal_rate": null,
-    "open_stock_count": 0,
-    "limit_up_stock_count": 0,
-    "touched_limit_up_stock_count": 0,
+    "seal_rate": 0.7959183673469388,
+    "open_stock_count": 10,
+    "limit_up_stock_count": 39,
+    "touched_limit_up_stock_count": 49,
     "page_boards": [
       {
         "board_level": "one",
-        "stock_count": 0,
+        "stock_count": 35,
         "promotion_rate": null
       },
       {
         "board_level": "two",
-        "stock_count": 0,
-        "promotion_rate": null
+        "stock_count": 3,
+        "promotion_rate": 0.18
       },
       {
         "board_level": "three",
-        "stock_count": 0,
-        "promotion_rate": null
+        "stock_count": 1,
+        "promotion_rate": 0.25
       },
       {
         "board_level": "four",
         "stock_count": 0,
-        "promotion_rate": null
+        "promotion_rate": 0.0
       },
       {
         "board_level": "five_plus",
         "stock_count": 0,
-        "promotion_rate": null
+        "promotion_rate": 0.0
       }
     ],
-    "exact_boards": []
+    "exact_boards": [
+      {
+        "board_num": 3,
+        "stock_count": 1
+      },
+      {
+        "board_num": 2,
+        "stock_count": 3
+      }
+    ]
   },
   "sentiment_error": null,
   "universe": {
-    "total": 5589,
-    "returned": 5589,
+    "total": 5590,
+    "returned": 5590,
     "coverage_pct": 100.0,
     "pages": 12,
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "e99818aaefd4423dbe6254a508f0eff2",
-    "limit_up": "c3ee8f54a4cb4db0a0a3840fb9210d82"
+    "indices": "618f1dfc191240189518e53992b22e96",
+    "limit_up": "705abbe7240d439785b0eb3b2aa52cac"
   }
 }
