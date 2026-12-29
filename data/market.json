@@ -1,100 +1,109 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-29T00:24:32+00:00",
+  "updated_at": "2026-12-29T04:41:02+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
       "ticker": "1A0001",
-      "volume": 38001048000,
-      "turnover": 520528460000,
-      "last_price": 3553.67,
-      "price_change": -4.07,
-      "price_change_ratio_pct": -0.114398,
-      "open_price": 3548.47,
-      "high_price": 3562.59,
-      "low_price": 3545.27,
-      "prev_price": 3557.74
+      "volume": 25481845000,
+      "turnover": 336022730000,
+      "last_price": 3562.14,
+      "price_change": 8.47,
+      "price_change_ratio_pct": 0.238345,
+      "open_price": 3554.26,
+      "high_price": 3568.85,
+      "low_price": 3547.26,
+      "prev_price": 3553.67
     },
     "399001.SZ": {
       "thscode": "399001.SZ",
       "ticker": "399001",
-      "volume": null,
-      "turnover": null,
-      "last_price": null,
-      "price_change": null,
-      "price_change_ratio_pct": null,
-      "open_price": null,
-      "high_price": null,
-      "low_price": null,
-      "prev_price": null
+      "volume": 32403974000,
+      "turnover": 425277120000,
+      "last_price": 10346.0586,
+      "price_change": 71.181,
+      "price_change_ratio_pct": 0.692767,
+      "open_price": 10290.1203,
+      "high_price": 10388.2371,
+      "low_price": 10236.5615,
+      "prev_price": 10274.8776
     },
     "399006.SZ": {
       "thscode": "399006.SZ",
       "ticker": "399006",
-      "volume": null,
-      "turnover": null,
-      "last_price": null,
-      "price_change": null,
-      "price_change_ratio_pct": null,
-      "open_price": null,
-      "high_price": null,
-      "low_price": null,
-      "prev_price": null
+      "volume": 9452012600,
+      "turnover": 192113900000,
+      "last_price": 2216.8683,
+      "price_change": 22.4653,
+      "price_change_ratio_pct": 1.023755,
+      "open_price": 2201.0194,
+      "high_price": 2229.3869,
+      "low_price": 2181.9085,
+      "prev_price": 2194.403
     }
   },
   "market": {
-    "turnover_sh": 520528460000,
-    "turnover_sz": null,
-    "turnover_total": null,
+    "turnover_sh": 336022730000,
+    "turnover_sz": 425277120000,
+    "turnover_total": 761299850000.0,
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798503872865,
+    "timestamp": 1798519262784,
     "trade_date": "2026-12-29",
-    "seal_rate": null,
-    "open_stock_count": 0,
-    "limit_up_stock_count": 0,
-    "touched_limit_up_stock_count": 0,
+    "seal_rate": 0.8518518518518519,
+    "open_stock_count": 8,
+    "limit_up_stock_count": 46,
+    "touched_limit_up_stock_count": 54,
     "page_boards": [
       {
         "board_level": "one",
-        "stock_count": 0,
+        "stock_count": 39,
         "promotion_rate": null
       },
       {
         "board_level": "two",
-        "stock_count": 0,
-        "promotion_rate": null
+        "stock_count": 6,
+        "promotion_rate": 0.16
       },
       {
         "board_level": "three",
         "stock_count": 0,
-        "promotion_rate": null
+        "promotion_rate": 0.0
       },
       {
         "board_level": "four",
-        "stock_count": 0,
-        "promotion_rate": null
+        "stock_count": 1,
+        "promotion_rate": 1.0
       },
       {
         "board_level": "five_plus",
         "stock_count": 0,
-        "promotion_rate": null
+        "promotion_rate": 0.0
       }
     ],
-    "exact_boards": []
+    "exact_boards": [
+      {
+        "board_num": 4,
+        "stock_count": 1
+      },
+      {
+        "board_num": 2,
+        "stock_count": 6
+      }
+    ]
   },
   "sentiment_error": null,
   "universe": {
-    "total": 5590,
-    "returned": 5590,
+    "total": 5589,
+    "returned": 5589,
     "coverage_pct": 100.0,
     "pages": 12,
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "ce6f5eca966c4dd1a4c3fd8a82b379a0",
-    "limit_up": "ba05801e3c54456a9d8f0ec5e18be59f"
+    "indices": "f61d2d14740e4bf9928d76ad6b11bc1e",
+    "limit_up": "14b8b371cf9649bbbb7c18f7d6ed2c6f"
   }
 }
