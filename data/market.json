@@ -1,7 +1,7 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-28T23:36:49+00:00",
+  "updated_at": "2026-12-29T00:24:32+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
@@ -19,38 +19,38 @@
     "399001.SZ": {
       "thscode": "399001.SZ",
       "ticker": "399001",
-      "volume": 45609939000,
-      "turnover": 614082720000,
-      "last_price": 10274.8776,
-      "price_change": -35.1756,
-      "price_change_ratio_pct": -0.341178,
-      "open_price": 10262.5625,
-      "high_price": 10343.6054,
-      "low_price": 10225.5964,
-      "prev_price": 10310.0532
+      "volume": null,
+      "turnover": null,
+      "last_price": null,
+      "price_change": null,
+      "price_change_ratio_pct": null,
+      "open_price": null,
+      "high_price": null,
+      "low_price": null,
+      "prev_price": null
     },
     "399006.SZ": {
       "thscode": "399006.SZ",
       "ticker": "399006",
-      "volume": 13426116000,
-      "turnover": 278026930000,
-      "last_price": 2194.403,
-      "price_change": 5.0691,
-      "price_change_ratio_pct": 0.231536,
-      "open_price": 2177.1741,
-      "high_price": 2212.0613,
-      "low_price": 2169.2343,
-      "prev_price": 2189.3339
+      "volume": null,
+      "turnover": null,
+      "last_price": null,
+      "price_change": null,
+      "price_change_ratio_pct": null,
+      "open_price": null,
+      "high_price": null,
+      "low_price": null,
+      "prev_price": null
     }
   },
   "market": {
     "turnover_sh": 520528460000,
-    "turnover_sz": 614082720000,
-    "turnover_total": 1134611180000.0,
+    "turnover_sz": null,
+    "turnover_total": null,
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798501009704,
+    "timestamp": 1798503872865,
     "trade_date": "2026-12-29",
     "seal_rate": null,
     "open_stock_count": 0,
@@ -94,7 +94,7 @@
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "68a5a7df8d9b483c9c90018a39b2bbd5",
-    "limit_up": "cffa7dec9aef49c781ad3beb238d40f6"
+    "indices": "ce6f5eca966c4dd1a4c3fd8a82b379a0",
+    "limit_up": "ba05801e3c54456a9d8f0ec5e18be59f"
   }
 }
