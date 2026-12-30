@@ -1,89 +1,98 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-30T00:19:37+00:00",
+  "updated_at": "2026-12-30T01:29:28+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
       "ticker": "1A0001",
-      "volume": 40097870000,
-      "turnover": 528167810000,
-      "last_price": 3562.5,
-      "price_change": 8.83,
-      "price_change_ratio_pct": 0.248476,
-      "open_price": 3554.26,
-      "high_price": 3568.85,
-      "low_price": 3547.26,
-      "prev_price": 3553.67
+      "volume": 441316600,
+      "turnover": 3636209300,
+      "last_price": 3553.1,
+      "price_change": -9.4,
+      "price_change_ratio_pct": -0.26386,
+      "open_price": 3553.1,
+      "high_price": 3553.1,
+      "low_price": 3553.1,
+      "prev_price": 3562.5
     },
     "399001.SZ": {
       "thscode": "399001.SZ",
       "ticker": "399001",
-      "volume": 48307164000,
-      "turnover": 636392320000,
-      "last_price": 10317.8055,
-      "price_change": 42.9279,
-      "price_change_ratio_pct": 0.417795,
-      "open_price": 10290.1203,
-      "high_price": 10388.2371,
-      "low_price": 10236.5615,
-      "prev_price": 10274.8776
+      "volume": 675139950,
+      "turnover": 5828318900,
+      "last_price": 10274.2218,
+      "price_change": -43.5837,
+      "price_change_ratio_pct": -0.422412,
+      "open_price": 10274.2218,
+      "high_price": 10274.2218,
+      "low_price": 10274.2218,
+      "prev_price": 10317.8055
     },
     "399006.SZ": {
       "thscode": "399006.SZ",
       "ticker": "399006",
-      "volume": 14029608000,
-      "turnover": 284854480000,
-      "last_price": 2199.484,
-      "price_change": 5.081,
-      "price_change_ratio_pct": 0.231544,
-      "open_price": 2201.0194,
-      "high_price": 2229.3869,
-      "low_price": 2181.9085,
-      "prev_price": 2194.403
+      "volume": 95372295,
+      "turnover": 1730380900,
+      "last_price": 2190.0616,
+      "price_change": -9.4224,
+      "price_change_ratio_pct": -0.428391,
+      "open_price": 2190.0616,
+      "high_price": 2190.0616,
+      "low_price": 2190.0616,
+      "prev_price": 2199.484
     }
   },
   "market": {
-    "turnover_sh": 528167810000,
-    "turnover_sz": 636392320000,
-    "turnover_total": 1164560130000.0,
+    "turnover_sh": 3636209300,
+    "turnover_sz": 5828318900,
+    "turnover_total": 9464528200.0,
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798589977662,
+    "timestamp": 1798594167905,
     "trade_date": "2026-12-30",
-    "seal_rate": null,
+    "seal_rate": 1,
     "open_stock_count": 0,
-    "limit_up_stock_count": 0,
-    "touched_limit_up_stock_count": 0,
+    "limit_up_stock_count": 5,
+    "touched_limit_up_stock_count": 5,
     "page_boards": [
       {
         "board_level": "one",
-        "stock_count": 0,
+        "stock_count": 2,
         "promotion_rate": null
       },
       {
         "board_level": "two",
-        "stock_count": 0,
-        "promotion_rate": null
+        "stock_count": 2,
+        "promotion_rate": 0.04
       },
       {
         "board_level": "three",
-        "stock_count": 0,
-        "promotion_rate": null
+        "stock_count": 1,
+        "promotion_rate": 0.17
       },
       {
         "board_level": "four",
         "stock_count": 0,
-        "promotion_rate": null
+        "promotion_rate": 0.0
       },
       {
         "board_level": "five_plus",
         "stock_count": 0,
-        "promotion_rate": null
+        "promotion_rate": 0.0
       }
     ],
-    "exact_boards": []
+    "exact_boards": [
+      {
+        "board_num": 3,
+        "stock_count": 1
+      },
+      {
+        "board_num": 2,
+        "stock_count": 2
+      }
+    ]
   },
   "sentiment_error": null,
   "universe": {
@@ -94,7 +103,7 @@
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "b043d030248b404989c2d44488bc3ab0",
-    "limit_up": "a880225909de424885037b7845bdda0d"
+    "indices": "f2c558eb9fac4544b457c7e46f9067ae",
+    "limit_up": "07dd6dd9b9fd4033a22ab417ef288a26"
   }
 }
