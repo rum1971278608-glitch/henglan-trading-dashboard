@@ -1,7 +1,7 @@
 {
   "status": "ok",
   "source": "同花顺金融数据 API",
-  "updated_at": "2026-12-30T14:45:49+00:00",
+  "updated_at": "2026-12-30T15:33:58+00:00",
   "indices": {
     "000001.SH": {
       "thscode": "000001.SH",
@@ -50,7 +50,7 @@
     "turnover_unit": "CNY"
   },
   "sentiment_stats": {
-    "timestamp": 1798641949096,
+    "timestamp": 1798644838210,
     "trade_date": "2026-12-30",
     "seal_rate": 0.6949152542372882,
     "open_stock_count": 18,
@@ -103,7 +103,7 @@
     "file": "data/stocks.json"
   },
   "request_ids": {
-    "indices": "c619158b26114f28b5ccf22f42a39e84",
-    "limit_up": "d84771bd58354af99ed7758e3afd5b62"
+    "indices": "f871e796c8de426cb2a8c83a55ccd598",
+    "limit_up": "b2662c26afc640569706d0b5a0ceee03"
   }
 }
